@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RuXt is starting</title>
+  <style>
+    :root { color-scheme: light dark; --ink: #17221d; --muted: #5d6b64; --bg: #eef1ec; --card: #fff; --line: #dbe1dc; --accent: #2f5d4a; }
+    @media (prefers-color-scheme: dark) { :root { --ink: #e8efe9; --muted: #a2b0a8; --bg: #141a17; --card: #1c2420; --line: #2c3731; --accent: #8fc7ab; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; padding: 24px; }
+    main { width: min(460px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px; box-shadow: 0 24px 60px -30px #0004; }
+    .brand { font-weight: 700; letter-spacing: .02em; color: var(--accent); font-size: 13px; text-transform: uppercase; }
+    h1 { margin: 8px 0 6px; font-size: 22px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s 0.9s linear infinite; vertical-align: -2px; margin-right: 8px; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    #status { color: var(--ink); font-weight: 600; margin: 14px 0; }
+    ol { margin: 6px 0 14px; padding-left: 20px; color: var(--muted); }
+    li { margin: 4px 0; }
+    code { font: 13px ui-monospace, Menlo, monospace; background: color-mix(in srgb, var(--line) 50%, transparent); padding: 1px 5px; border-radius: 5px; }
+    button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 9px 16px; background: var(--accent); color: #fff; cursor: pointer; }
+    @media (prefers-color-scheme: dark) { button { color: #0f1512; } }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">RuXt</div>
+    <h1 id="title">RuXt is starting…</h1>
+    <p>This window opens RuXt as soon as it answers. Your agents, chats and settings are safe on this computer.</p>
+    <div id="status"><span class="spin"></span><span id="status-text">Waiting for RuXt…</span></div>
+    <div id="help" hidden>
+      <p>RuXt and its helper aren't running. To start RuXt:</p>
+      <ol id="steps"></ol>
+      <p>This window keeps checking and opens RuXt by itself.</p>
+    </div>
+    <button type="button" id="again">Try again now</button>
+  </main>
+  <script>
+    (function () {
+      var isWin = /Win/i.test(navigator.platform || navigator.userAgent);
+      var helperPort = 54321;
+      try { helperPort = Number(localStorage.getItem("ruxt.helperPort")) || 54321; } catch (_) {}
+      var helper = "http://127.0.0.1:" + helperPort;
+      var started = false, missed = 0, timer = null;
+      var $ = function (id) { return document.getElementById(id); };
+      var edition = "";
+      try { edition = localStorage.getItem("ruxt.edition") || ""; } catch (_) {}
+      $("steps").innerHTML = edition === "store" || edition === "app"
+        ? "<li>Choose <b>RuXt</b> in the Start menu. It starts RuXt.</li>"
+        : edition === "mac" ? "<li>Open <b>RuXt</b> from Applications. It starts RuXt.</li>"
+        : isWin
+        ? "<li>Open your user folder › <code>RuXt</code> › <code>workspace</code>.</li><li>Double-click <code>Start RuXt.bat</code>.</li>"
+        : "<li>Open your home folder › <code>RuXt</code> › <code>workspace</code>.</li><li>Double-click <code>Start RuXt.command</code>.</li><li>Or restart this Mac: RuXt starts when you log in.</li>";
+      function say(text) { $("status-text").textContent = text; }
+      function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+      function get(url) { return fetch(url, { cache: "no-store", signal: AbortSignal.timeout(3000) }); }
+      async function check() {
+        // RuXt itself: a real answer (not the helper's offline stand-in) means it's live.
+        try {
+          var res = await get("/api/version");
+          if (res.ok) { var info = await res.json(); if (info && info.app === "ruxt-dashboard") { say("RuXt is ready. Opening…"); location.reload(); return; } }
+        } catch (_) {}
+        // The helper can start RuXt.
+        try {
+          var status = await (await get(helper + "/status")).json();
+          missed = 0; $("help").hidden = true; $("title").textContent = "RuXt is starting…";
+          if (!status.workspaceUp && !started) {
+            started = true;
+            say("Starting RuXt…");
+            await fetch(helper + "/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(function () {});
+          } else {
+            say(status.workspaceUp ? "RuXt is almost ready…" : "Starting RuXt…");
+          }
+        } catch (_) {
+          missed += 1;
+          say("Waiting for RuXt…");
+          if (missed >= 3) { $("help").hidden = false; $("title").textContent = "RuXt isn't running"; }
+        }
+      }
+      async function loop() { await check(); timer = setTimeout(loop, 2000); }
+      $("again").addEventListener("click", function () { clearTimeout(timer); started = false; loop(); });
+      loop();
+    })();
+  </script>
+</body>
+</html>

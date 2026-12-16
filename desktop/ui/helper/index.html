@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ecedf3"><meta name="apple-mobile-web-app-title" content="RuXt"><title>RuXt Control Center</title>
+  <!-- The RuXt Control Center is the installed RuXt app (install page: /install.html). -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png?v=mark">
+  <link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./center.css?v=40">
+  <script>
+    // Look like the computer it runs on: a Windows 11 skin on Windows, the Mac skin everywhere else.
+    // ?os=win or ?os=mac forces one (for checking both).
+    (function () {
+      var forced = new URLSearchParams(location.search).get("os");
+      var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+      var win = forced ? forced === "win" : /win/i.test(platform);
+      document.documentElement.className = win ? "os-win" : "os-mac";
+      if (win) document.querySelector('meta[name="theme-color"]').content = "#eef2ef";
+    })();
+  </script>
+</head><body>
+  <div id="app">
+    <aside class="side" aria-label="RuXt Control Center">
+      <div class="brand-row"><img src="./ruxt-mark.svg" alt="" class="app-mark"><div class="lbl"><b>RuXt</b><small>Control Center</small></div></div>
+      <nav aria-label="Control Center views" id="tabs"></nav>
+      <section class="status-card" id="status-card" aria-live="polite"></section>
+      <div class="side-foot" id="side-foot"></div>
+    </aside>
+    <section class="content">
+      <header class="page-bar" id="page-bar"></header>
+      <div id="seg-row"></div>
+      <main id="view" tabindex="-1"></main>
+      <footer class="feedback" role="status" id="feedback">Checking this computer…</footer>
+    </section>
+  </div>
+  <script src="./ai-logos.js?v=1"></script>
+  <script src="./center.js?v=47"></script>
+</body></html>

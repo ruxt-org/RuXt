@@ -1,0 +1,87 @@
+.plan-document { color: var(--ink); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.plan-document h3 { margin: 1.7em 0 .6em; font-size: 1.18em; line-height: 1.35; }
+.plan-document li + li { margin-top: .55em; }
+.plan-table-wrap { overflow-x: auto; margin: 1em 0 2em; }
+.plan-document table { width: 100%; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-align: start; font-size: 14px; }
+.plan-document caption { text-align: left; padding-bottom: .6em; font-weight: 700; }
+.plan-document th, .plan-document td { text-align: left; vertical-align: top; padding: .8em; border-bottom: 1px solid var(--line); }
+.plan-document thead { background: var(--accent-soft); color: var(--ink); }
+.plan-scale { display: grid; gap: .25em; min-width: 4em; }
+.plan-scale meter { width: 100%; accent-color: var(--accent); }
+.plan-actions { padding: 0; list-style: none; counter-reset: action; }
+.plan-actions li { counter-increment: action; display: grid; grid-template-columns: 2em 1fr; gap: .8em; padding: 1em; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.plan-actions li::before { content: counter(action); align-self: start; text-align: center; border-radius: 50%; color: var(--ink); background: var(--accent-soft); font-weight: 700; }
+.plan-actions strong, .plan-actions span { display: block; }
+.plan-actions strong { margin-bottom: .25em; }
+
+/* Quiet report surfaces that inherit the workspace theme. */
+.planning-shell button:focus-visible, .planning-shell textarea:focus-visible, .planning-shell summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.planning-shell button:disabled { opacity: .5; cursor: wait; }
+.planning-agent-picker { max-height: 360px; overflow-y: auto; padding: 3px; }
+.planning-agent-option { min-width: 0; }
+.planning-agent-option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.planning-mode-buttons { gap: 8px; }
+.planning-shell textarea { box-sizing: border-box; min-width: 0; }
+.planning-history-item { min-width: 0; overflow-wrap: anywhere; }
+.planning-status { line-height: 1.6; }
+.planning-conclusion { scroll-margin-top: 24px; }
+@media (prefers-reduced-motion: reduce) {
+  .planning-shell * { animation: none !important; transition: none !important; }
+}
+.planning-shell { max-width: 960px; }
+.planning-tabs { align-items: center; justify-content: space-between; }
+.planning-tab-buttons { display: flex; flex: 1; gap: 4px; }
+.planning-new-button { margin: 0 0 0 10px !important; flex: 0 0 auto; padding: 9px 13px; font-size: 11px; }
+.planning-conclusion {
+  padding: clamp(20px, 4vw, 40px);
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px #00000006;
+}
+.planning-conclusion-head { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.planning-conclusion-head > span { display: none; }
+.planning-conclusion-head h2 { font-size: 24px; letter-spacing: -.025em; }
+.planning-conclusion-head .eyebrow { color: var(--muted); font-size: 10px; letter-spacing: .09em; }
+.planning-rating { border: 0; padding: 24px 0; margin: 0; background: transparent; gap: 22px; }
+.planning-rating-ring { width: 84px; height: 84px; flex-basis: 84px; }
+.planning-rating-ring strong { position: absolute; top: 24px; font-size: 26px; }
+.planning-rating-ring span { position: absolute; top: 51px; font-size: 10px; }
+.planning-rating h3 { font-size: 18px; }
+.planning-rating p:not(.eyebrow) { max-width: 48ch; line-height: 1.6; }
+.planning-graph { margin: 0 0 28px; padding: 18px; border-radius: 12px; background: color-mix(in srgb,var(--surface) 96%,var(--ink)); gap: 14px; }
+.planning-graph-row { grid-template-columns: 130px 1fr 38px; font-size: 11px; }
+.planning-graph-row > div { height: 5px; }
+.planning-graph-row i { background: var(--accent); }
+.plan-document { font-size: 14px; line-height: 1.7; }
+.plan-document h3 { padding-top: 24px; margin: 24px 0 14px; border-top: 1px solid var(--line); font-size: 17px; letter-spacing: -.015em; }
+.plan-document p { margin: 10px 0 18px; }
+.plan-document ul { padding-left: 20px; }
+.plan-document li::marker { color: var(--accent); }
+.plan-table-wrap { margin: 18px 0 28px; }
+.plan-document table { font-size: 13px; border-radius: 12px; }
+.plan-document caption { font-size: 11px; color: var(--muted); font-weight: 500; padding-bottom: 10px; }
+.plan-document th, .plan-document td { padding: 15px 16px; line-height: 1.6; }
+.plan-document thead { background: color-mix(in srgb,var(--surface) 94%,var(--ink)); }
+.plan-document thead th { font-size: 11px; color: var(--muted); font-weight: 600; }
+.plan-document tbody th { width: 19%; font-weight: 600; }
+.plan-document tbody tr:last-child > * { border-bottom: 0; }
+.plan-document tbody tr:hover { background: color-mix(in srgb,var(--surface) 97%,var(--accent)); }
+.plan-scale { min-width: 68px; gap: 6px; }
+.plan-scale b { font-size: 12px; font-weight: 600; color: var(--ink); }
+.plan-scale meter { height: 8px; }
+.plan-scale meter::-webkit-meter-bar { background: var(--line); border: 0; border-radius: 8px; }
+.plan-scale meter::-webkit-meter-optimum-value { background: var(--accent); border-radius: 8px; }
+.plan-actions { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.plan-actions li { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0 !important; padding: 18px; gap: 14px; }
+.plan-actions li:last-child { border-bottom: 0; }
+.plan-actions li::before { width: 26px; height: 26px; font-size: 11px; line-height: 26px; }
+.plan-actions strong { font-size: 14px; margin-bottom: 5px; color: var(--ink); }
+.plan-actions span { font-size: 13px; line-height: 1.7; }
+@media (max-width: 600px) {
+  .planning-rating { flex-direction: row; align-items: center; gap: 14px; }
+  .planning-rating h3 { font-size: 16px; }
+  .planning-graph-row { grid-template-columns: 106px 1fr 32px; gap: 8px; }
+  .plan-document th, .plan-document td { padding: 10px; }
+  .plan-document table { min-width: 480px; }
+}

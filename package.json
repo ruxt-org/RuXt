@@ -1,0 +1,21 @@
+{
+  "name": "ruxt",
+  "version": "0.2.25",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start-bridge": "./scripts/start-bridge.sh",
+    "stop-bridge": "./scripts/stop-bridge.sh",
+    "start-keeper": "./scripts/start-keeper.sh",
+    "create-agent": "node scripts/create-ruxt-agent.mjs",
+    "package-agent": "node scripts/package-ruxt-agent.mjs",
+    "validate-agent-template": "node scripts/validate-agent-template.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "description": "RuXt: a local-first AI agent dashboard",
+  "dependencies": {
+    "better-sqlite3": "^12.11.1"
+  }
+}

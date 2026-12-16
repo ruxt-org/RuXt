@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#13261d" />
+  <title>Install RuXt Control Center</title>
+  <!-- The Control Center's manifest: installing from here installs the RuXt Control Center app. -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root { --ink:#15211b; --muted:#5f6f66; --line:#dfe6dc; --accent:#1f5b43; --side:#13261d; --soft:#e3efe7; --bg:#f1f4ee;
+      --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; font:15px/1.55 var(--sans); color:var(--ink);
+      background:radial-gradient(1200px 600px at 20% -10%, #2b5a44 0%, transparent 60%), var(--side); }
+    .card { width:min(480px,100%); background:#fff; border-radius:22px; padding:30px 30px 26px; box-shadow:0 30px 80px -20px #000a; }
+    .tile { width:68px; height:68px; border-radius:18px; display:grid; place-items:center; background:var(--bg); box-shadow:inset 0 0 0 1px var(--line); margin-bottom:18px; }
+    .tile img { width:44px; height:44px; }
+    .eyebrow { font:700 11px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin:0 0 8px; }
+    h1 { font:600 28px/1.15 var(--serif); margin:0 0 8px; letter-spacing:-.01em; }
+    p { margin:0 0 14px; color:var(--muted); }
+    ul.points { list-style:none; margin:4px 0 20px; padding:0; display:grid; gap:9px; }
+    ul.points li { display:flex; gap:10px; align-items:center; }
+    ul.points li::before { content:""; flex:none; width:20px; height:20px; border-radius:50%; background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f5b43' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat; }
+    button, a.btn { width:100%; min-height:50px; border-radius:13px; font:700 15.5px var(--sans); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
+    .primary { border:0; background:var(--accent); color:#fff; box-shadow:0 10px 20px -10px var(--accent); }
+    .primary:hover { background:#184a36; }
+    .ghost { border:1px solid var(--line); background:#fff; color:var(--ink); }
+    button:disabled { opacity:.5; cursor:default; }
+    .stack { display:grid; gap:9px; }
+    .steps { margin:2px 0 16px; padding:14px 16px 14px 34px; border-radius:14px; background:var(--bg); display:grid; gap:8px; }
+    .steps li { padding-left:2px; }
+    kbd { font:600 12.5px ui-monospace,Menlo,Consolas,monospace; padding:1px 6px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); }
+    .addr { display:flex; gap:8px; align-items:center; padding:8px 8px 8px 14px; border:1px solid var(--line); border-radius:12px; background:var(--bg); margin-top:10px; }
+    .addr code { flex:1; min-width:0; font:600 13.5px ui-monospace,Menlo,Consolas,monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .addr button { width:auto; min-height:34px; font-size:13px; padding:0 14px; }
+    .note { min-height:20px; margin:12px 0 0; font-size:13.5px; color:var(--accent); }
+    .small { font-size:13px; }
+    .spinner { width:22px; height:22px; border-radius:50%; border:3px solid var(--soft); border-top-color:var(--accent); animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <div class="tile"><img src="./ruxt-mark.svg" alt="" /></div>
+    <p class="eyebrow">Last step of setup · required</p>
+
+    <section id="checking">
+      <h1>Install RuXt Control Center</h1>
+      <p>Checking this browser…</p>
+      <div class="spinner" aria-hidden="true"></div>
+    </section>
+
+    <section id="ready" hidden>
+      <h1>Install RuXt Control Center</h1>
+      <ul class="points">
+        <li>Keeps RuXt running and restarts it when needed</li>
+        <li>Your AI servers, the same list as RuXt Settings</li>
+        <li>Opens RuXt with one click from your Dock or Start menu</li>
+      </ul>
+      <button class="primary" type="button" id="install">Install Control Center</button>
+      <p class="note small" id="ready-note" role="status">Choose <b>Install</b> in the box your browser shows.</p>
+    </section>
+
+    <section id="manual" hidden>
+      <h1>Install RuXt Control Center</h1>
+      <p><span id="manual-browser">Your browser</span> didn't offer the install box. Install from its menu instead:</p>
+      <ol class="steps" id="manual-steps"></ol>
+      <p class="small">When it's installed, this page moves on by itself. RuXt setup can't finish until it is.</p>
+      <button class="ghost" type="button" id="already">It's already installed</button>
+      <p class="note small" id="manual-note" role="status"></p>
+    </section>
+
+    <section id="other" hidden>
+      <h1>Finish in Chrome or Edge</h1>
+      <p><span id="other-browser">This browser</span> can't install apps. Open this page in Chrome or Microsoft Edge to install the RuXt Control Center. RuXt setup finishes when it's installed.</p>
+      <div class="stack" id="other-buttons"></div>
+      <div class="addr"><code id="other-address"></code><button class="ghost" type="button" id="other-copy">Copy</button></div>
+      <p class="small" style="margin-top:8px">Paste it into the address bar of Chrome or Edge and press Enter.</p>
+      <p class="note" id="other-note" role="status"></p>
+    </section>
+
+    <section id="done" hidden>
+      <h1>Control Center is installed</h1>
+      <p id="done-copy">It opened in its own window. Go back to RuXt setup: it finishes by itself. You can close this tab.</p>
+      <a class="btn primary" href="./" id="done-open">Open Control Center</a>
+    </section>
+  </main>
+
+  <script src="./install.js?v=3"></script>
+</body>
+</html>

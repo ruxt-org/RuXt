@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eaecf2"><title>RuXt Recovery</title>
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./center.css">
+</head><body>
+  <div id="window">
+    <header class="titlebar">
+      <img src="./icon-192.png" alt=""><div class="brand"><strong>RuXt</strong><small>Offline recovery</small></div>
+      <span class="connection-pill" id="badge" data-state="offline">Helper offline</span>
+    </header>
+    <main>
+      <div class="heading"><h1>Reconnect RuXt</h1><button id="retry" type="button">Try again</button></div>
+      <div id="view" class="recovery-view">
+        <div class="stack">
+          <section class="panel recovery-hero">
+            <h2>Ruxt is disconnected</h2>
+            <p>This recovery page is running from the PWA cache. Restart the existing local Ruxt service, then check the bridge again.</p>
+            <div class="actions recovery-actions">
+              <button id="restart" class="primary" type="button">Restart local Ruxt</button>
+              <a class="control" id="guide" href="https://docs.ruxt.org/restart-local-ruxt/" target="_blank" rel="noopener">Guide to reconnect</a>
+            </div>
+            <p class="muted" id="checked">Waiting for a local connection check…</p>
+          </section>
+
+          <section class="panel details">
+            <h2>Start RuXt from the project folder</h2>
+            <p>Keep the recovery files inside the RuXt folder. The start script finds its own folder, checks Node.js, and starts the helper and dashboard.</p>
+            <div class="groups" role="group" aria-label="Operating system">
+              <button id="mac" type="button" data-os="mac">macOS</button>
+              <button id="windows" type="button" data-os="windows">Windows</button>
+            </div>
+            <div class="code"><code id="command"></code></div>
+            <div class="actions">
+              <button id="copy" class="primary" type="button">Copy command</button>
+              <a class="control" id="download" href="./Start%20RuXt.command" download>Download start script</a>
+            </div>
+            <p class="muted" id="scriptHelp"></p>
+          </section>
+
+          <section class="panel details">
+            <h2>Last known RuXt folder</h2>
+            <p id="pathMessage">The folder has not been recorded in this browser yet. Open the folder that contains <code>server.js</code> and <code>scripts</code>.</p>
+            <div class="detected-path" id="pathBox" hidden><span>Last known folder</span><code id="path"></code></div>
+            <div class="actions"><button id="copyPath" type="button" disabled>Copy folder path</button></div>
+          </section>
+
+          <section class="panel details">
+            <h2>If the script cannot start</h2>
+            <ol>
+              <li>Confirm that Node.js 20 or newer is installed.</li>
+              <li>Run the command from the complete RuXt folder, not from inside <code>launcher</code>.</li>
+              <li>Check whether another application is using ports <code>54321</code> or <code>12345</code>.</li>
+              <li>Read <code>data/ruxt-keeper.log</code> and <code>data/ruxt-bridge.log</code> for the exact error.</li>
+            </ol>
+            <p class="muted">This page cannot start Terminal, PowerShell, or Node.js automatically. The browser requires you to open or run the recovery script.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer><span role="status" id="feedback">Recovery guide loaded from the PWA cache.</span></footer>
+  </div>
+  <script src="./recovery.js"></script>
+</body></html>

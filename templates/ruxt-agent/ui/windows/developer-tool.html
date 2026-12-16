@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer tool window</title>
+  <style>
+    :root { color-scheme: light; font: 14px/1.45 system-ui, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f7f3ec; color: #28231f; }
+    h1 { margin: 0 0 6px; font: 700 24px/1.1 Georgia, serif; }
+    p { color: #6d655a; }
+    button { padding: 9px 12px; border: 1px solid #ddd4c7; border-radius: 999px; background: #fffdfa; color: #28231f; font: inherit; cursor: pointer; }
+    button.primary { border-color: #3d6c8c; background: #3d6c8c; color: #fff; }
+  </style>
+</head>
+<body>
+  <p>DEVELOPER TOOL WINDOW</p>
+  <h1>Tool workspace</h1>
+  <p>Replace this screen with the agent’s specialist tool. Keep the chat shell available while this window is open.</p>
+  <button type="button" class="primary" id="sendSelection">Ask the agent about this selection</button>
+  <script>
+    document.getElementById('sendSelection').addEventListener('click', () => {
+      window.parent.postMessage({
+        type: 'ruxt:tool-selection',
+        format: 'ruxt-tool-selection/v1',
+        projectId: 'current-project',
+        toolId: 'developer-tool',
+        selectionId: 'example-selection',
+        selectedData: { message: 'Replace this with verified tool data.' },
+        verifiedAt: Date.now()
+      }, location.origin);
+    });
+  </script>
+</body>
+</html>

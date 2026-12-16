@@ -1,0 +1,56 @@
+{
+  "format": "ruxt-agent-package/v1",
+  "slug": "replace-with-agent-slug",
+  "name": "Replace with Agent Name",
+  "role": "Specialist",
+  "description": "A focused RuXt agent built from the canonical starter template.",
+  "version": "0.1.0",
+  "capabilities": [
+    "Accept structured workflow requests",
+    "Run package-owned scripts when appropriate",
+    "Preserve project continuity",
+    "Verify deliverables before claiming success",
+    "Learn from verified feedback"
+  ],
+  "features": {
+    "projectChats": true,
+    "persistentChatHistory": true,
+    "workflowBundles": true,
+    "uam": true,
+    "fixedProjectSource": true,
+    "toolWindows": true,
+    "chatDataHandoff": true
+  },
+  "runtime": {
+    "workflow": "workflow.rwxb",
+    "scriptsDirectory": "scripts",
+    "schemaDirectory": "data",
+    "workspaceDirectory": "workspace",
+    "uiDirectory": "ui",
+    "memory": "ruxt-managed-uam"
+  },
+  "project": {
+    "sourceDirectory": "workspace/starter-project",
+    "copyOnNewChat": true,
+    "scope": "chat-project",
+    "preserveAcrossActions": true
+  },
+  "ui": {
+    "shell": "ui/index.html",
+    "windows": [
+      {
+        "id": "developer-tool",
+        "entry": "ui/windows/developer-tool.html",
+        "title": "Developer tool window",
+        "resizable": true,
+        "minimizable": true,
+        "dataHandoff": true
+      }
+    ]
+  },
+  "agent": {
+    "name": "Replace with Agent Name",
+    "role": "Specialist",
+    "persona": "agent.md"
+  }
+}

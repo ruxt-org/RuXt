@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install RuXt · Mac and Windows guide</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --ink: #161a22; --muted: #5d6573; --line: #e3e6ee;
+    --accent: #5b4bd6; --accent-soft: #eeebff; --ok: #12825f; --ok-soft: #e4f6ef; --warn: #9a5b00; --warn-soft: #fff3dc;
+    --code-bg: #12151c; --code-ink: #e8ebf2; --radius: 14px;
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1116; --surface: #171a21; --ink: #eceff5; --muted: #a1a8b5; --line: #2a2f3a;
+      --accent: #9d90ff; --accent-soft: #241f45; --ok: #4fd1a5; --ok-soft: #12302a; --warn: #f5b84a; --warn-soft: #33270f; --code-bg: #0a0c10; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 16px; }
+  a { color: var(--accent); }
+  header.hero { background: linear-gradient(135deg, #2a2160, #5b4bd6 60%, #8f7bff); color: #fff; padding: 56px 24px 64px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .hero .eyebrow { font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 2px; text-transform: uppercase; opacity: .8; }
+  .hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 12px 0 14px; letter-spacing: -.5px; }
+  .hero p { max-width: 640px; opacity: .92; margin: 0; font-size: 18px; }
+  .os-switch { display: inline-flex; gap: 6px; margin-top: 28px; padding: 5px; background: rgba(255,255,255,.14); border-radius: 999px; }
+  .os-switch button { border: 0; background: transparent; color: #fff; font: 600 15px/1 inherit; padding: 11px 20px; border-radius: 999px; cursor: pointer; }
+  .os-switch button[aria-pressed="true"] { background: #fff; color: #2a2160; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding: 8px 24px; }
+  nav.toc a { white-space: nowrap; text-decoration: none; color: var(--muted); font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+  main { padding: 8px 24px 80px; }
+  section { margin-top: 48px; scroll-margin-top: 64px; }
+  h2 { font-size: 26px; letter-spacing: -.3px; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
+  h2 .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 15px; flex: none; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin: 14px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .method { position: relative; text-decoration: none; color: inherit; display: block; transition: transform .12s ease, border-color .12s ease; }
+  .method:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .method .tag { position: absolute; top: 16px; right: 16px; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+  .method strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .method span { color: var(--muted); font-size: 14px; }
+  ol.steps { counter-reset: step; list-style: none; padding: 0; margin: 10px 0 0; }
+  ol.steps > li { counter-increment: step; position: relative; padding: 0 0 18px 44px; }
+  ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  .code { position: relative; margin: 10px 0; }
+  pre { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; padding-right: 76px; overflow-x: auto; font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre .c { color: #8a93a6; }
+  .copy { position: absolute; top: 8px; right: 8px; border: 1px solid #343a48; background: #1e232e; color: #cfd5e2; font: 600 12px/1 inherit; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
+  .copy.done { color: #4fd1a5; border-color: #2c5e4f; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .note, .warn { border-radius: 10px; padding: 12px 16px; margin: 12px 0; font-size: 15px; }
+  .note { background: var(--accent-soft); }
+  .warn { background: var(--warn-soft); color: var(--ink); border-left: 4px solid var(--warn); }
+  .prompt { border: 1px dashed var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; padding-right: 76px; position: relative; font-size: 15px; }
+  .prompt .copy { background: var(--surface); color: var(--accent); border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: 10px 0; }
+  details > summary { cursor: pointer; padding: 16px 20px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 12px; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::after { content: "+"; margin-left: auto; color: var(--muted); font-size: 20px; }
+  details[open] > summary::after { content: "–"; }
+  details > .body { padding: 0 20px 18px; }
+  .logo { width: 28px; height: 28px; border-radius: 8px; display: inline-grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800; flex: none; }
+  kbd { font: 600 13px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; background: var(--surface); }
+  .only-mac, .only-win { display: none; }
+  body[data-os="mac"] .only-mac, body[data-os="win"] .only-win { display: revert; }
+  body[data-os="mac"] span.only-mac, body[data-os="win"] span.only-win { display: inline; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 24px; text-align: center; }
+  @media print { nav.toc, .os-switch, .copy { display: none; } .only-mac, .only-win { display: block !important; } header.hero { color: #000; background: none; } }
+</style>
+</head>
+<body data-os="mac">
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">RuXt · install guide</div>
+    <h1>Set up RuXt on your computer</h1>
+    <p>RuXt is a local-first AI agent dashboard. It runs on your own computer, keeps your data in a folder you control, and works with the AI tools you already use.</p>
+    <div class="os-switch" role="group" aria-label="Choose your computer">
+      <button type="button" data-os="mac" aria-pressed="true"> Mac</button>
+      <button type="button" data-os="win" aria-pressed="false">⊞ Windows</button>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#need">What you need</a><a href="#node">Install Node.js</a><a href="#folder">Get the folder</a>
+    <a href="#ways">Ways to install</a><a href="#ai">With an AI tool</a><a href="#first">First start</a><a href="#app">Install the app</a><a href="#down">If RuXt is down</a>
+    <a href="#servers">Connect AI</a><a href="#daily">Start &amp; stop</a><a href="#update">Update</a>
+    <a href="#remove">Uninstall</a><a href="#help">Troubleshooting</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="need">
+  <h2><span class="num">1</span>What you need</h2>
+  <p class="lead">You're showing the steps for <strong class="only-mac">Mac</strong><strong class="only-win">Windows</strong>. Use the switch at the top to change.</p>
+  <div class="card">
+    <table>
+      <tr><th>Item</th><th>Details</th></tr>
+      <tr><td>Computer</td><td><span class="only-mac">macOS 12 or newer, Apple silicon or Intel.</span><span class="only-win">Windows 10 or 11, 64-bit.</span></td></tr>
+      <tr><td>Node.js</td><td>Version 20 or newer (22 LTS recommended). See step 2.</td></tr>
+      <tr><td>Browser</td><td>Chrome, Edge, <span class="only-mac">Safari, </span>Firefox or Arc.</td></tr>
+      <tr><td>Disk space</td><td>About 200 MB, plus whatever your agents create.</td></tr>
+      <tr><td>Internet</td><td>Once, to download parts during the first start. Also for any cloud AI you connect.</td></tr>
+      <tr><td>Free ports</td><td><code>12345</code> (dashboard) and <code>54321</code> (helper), on this computer only.</td></tr>
+    </table>
+  </div>
+  <div class="note">RuXt only listens on your own computer (<code>localhost</code>). Nothing is shared with other devices unless you set that up yourself.</div>
+</section>
+
+<section id="node">
+  <h2><span class="num">2</span>Install Node.js</h2>
+  <p class="lead">RuXt runs on Node.js. Pick any one method. If you already have Node 20 or newer, skip ahead.</p>
+
+  <h3>Check what you have</h3>
+  <p class="only-mac">Open <strong>Terminal</strong> (press <kbd>⌘</kbd> <kbd>Space</kbd>, type "Terminal", press <kbd>Return</kbd>) and run:</p>
+  <p class="only-win">Open <strong>PowerShell</strong> (press <kbd>⊞ Win</kbd>, type "PowerShell", press <kbd>Enter</kbd>) and run:</p>
+  <div class="code"><pre><code>node --version</code></pre></div>
+  <p>If it shows <span class="only-mac"><code>v20</code> or higher</span><span class="only-win"><code>v22</code>, <code>v24</code>, <code>v25</code> or <code>v26</code></span>, you're set. <span class="only-win"><code>Install RuXt</code> also offers to add Node.js for you, so you can skip this section.</span> If it says the command isn't found, install Node with one of these:</p>
+
+  <div class="only-mac">
+    <details open><summary>Official installer (easiest)</summary><div class="body">
+      <ol class="steps">
+        <li>Go to <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a> and download the <strong>LTS</strong> version for macOS.</li>
+        <li>Open the downloaded <code>.pkg</code> file and click through the installer.</li>
+        <li>Close and reopen Terminal, then run <code>node --version</code> again.</li>
+      </ol>
+    </div></details>
+    <details><summary>Homebrew</summary><div class="body">
+      <div class="code"><pre><code>brew install node@22
+brew link --overwrite node@22</code></pre></div>
+      <p>No Homebrew yet? Get it from <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a>.</p>
+    </div></details>
+    <details><summary>nvm (several Node versions side by side)</summary><div class="body">
+      <p>Install nvm from <a href="https://github.com/nvm-sh/nvm" target="_blank" rel="noopener">github.com/nvm-sh/nvm</a>, reopen Terminal, then:</p>
+      <div class="code"><pre><code>nvm install 22
+nvm use 22</code></pre></div>
+    </div></details>
+    <details><summary>fnm or Volta</summary><div class="body">
+      <div class="code"><pre><code><span class="c"># fnm</span>
+brew install fnm &amp;&amp; fnm install 22 &amp;&amp; fnm use 22
+<span class="c"># Volta</span>
+brew install volta &amp;&amp; volta install node@22</code></pre></div>
+    </div></details>
+    <div class="note">The Mac start script also uses <code>python3</code>. If macOS asks to install the "Command Line Tools", click <strong>Install</strong>. You can also run <code>xcode-select --install</code> yourself.</div>
+  </div>
+
+  <div class="only-win">
+    <details open><summary>Official installer (easiest)</summary><div class="body">
+      <ol class="steps">
+        <li>Go to <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a> and download the <strong>LTS</strong> Windows installer (<code>.msi</code>).</li>
+        <li>Run it and keep the default options. You can leave "Tools for Native Modules" unticked.</li>
+        <li>Close and reopen PowerShell, then run <code>node --version</code> again.</li>
+      </ol>
+    </div></details>
+    <details><summary>winget (built into Windows 10/11)</summary><div class="body">
+      <div class="code"><pre><code>winget install OpenJS.NodeJS.LTS</code></pre></div>
+    </div></details>
+    <details><summary>Chocolatey or Scoop</summary><div class="body">
+      <div class="code"><pre><code><span class="c"># Chocolatey (PowerShell as Administrator)</span>
+choco install nodejs-lts
+<span class="c"># Scoop</span>
+scoop install nodejs-lts</code></pre></div>
+    </div></details>
+    <details><summary>nvm-windows, fnm or Volta</summary><div class="body">
+      <div class="code"><pre><code><span class="c"># nvm-windows: install from github.com/coreybutler/nvm-windows, then</span>
+nvm install lts
+nvm use lts
+<span class="c"># fnm</span>
+winget install Schniz.fnm
+fnm install 22
+<span class="c"># Volta</span>
+winget install Volta.Volta
+volta install node@22</code></pre></div>
+    </div></details>
+  </div>
+</section>
+
+<section id="folder">
+  <h2><span class="num">3</span>Get the RuXt folder</h2>
+  <ol class="steps">
+    <li>Download the RuXt ZIP.</li>
+    <li class="only-mac">Double-click the ZIP to unzip it, then move the <code>RuXt</code> folder somewhere permanent, for example your home folder (<code>~/RuXt</code>) or Documents. Avoid leaving it in Downloads.</li>
+    <li class="only-win">Right-click the ZIP → <strong>Extract All…</strong> and choose any folder. <code>Install RuXt</code> copies RuXt to its own place.</li>
+    <li>Keep everything inside the folder together. Don't move single files out of it.</li>
+  </ol>
+  <div class="card">
+    <strong>What's inside</strong>
+    <table>
+      <tr><td><code><span class="only-mac">Start RuXt.command</span><span class="only-win">Start RuXt.bat</span></code></td><td>Double-click to start RuXt</td></tr>
+      <tr><td><code>INSTALL-GUIDE.html</code></td><td>This guide</td></tr>
+      <tr><td><code>RUXT_HANDOFF.md</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code></td><td>Instructions AI coding tools read automatically</td></tr>
+      <tr><td><code>server.js</code>, <code>lib/</code>, <code>dist/</code></td><td>The app itself</td></tr>
+      <tr><td><code>agents/</code></td><td>Your agents (empty to start)</td></tr>
+      <tr><td><code>data/</code></td><td>Your database and settings (created on first start)</td></tr>
+      <tr><td><code>outputs/</code></td><td>Files your agents make</td></tr>
+      <tr><td><code>launcher/recovery/</code></td><td>Recovery kit: repair scripts, a clean copy of the app files and this guide (see "If RuXt is down")</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="ways">
+  <h2><span class="num">4</span>Choose how to install</h2>
+  <p class="lead">All three methods give the same result. Pick the one you're most comfortable with.</p>
+  <div class="grid">
+    <a class="card method" href="#way-click"><span class="tag">Easiest</span><strong>Double-click</strong><span>One file starts everything. No typing.</span></a>
+    <a class="card method" href="#way-terminal"><strong>Commands</strong><span>A few lines in <span class="only-mac">Terminal</span><span class="only-win">Command Prompt or PowerShell</span>. Full control.</span></a>
+    <a class="card method" href="#ai"><strong>Ask an AI tool</strong><span>Codex, Claude Code, Cursor, Gemini or Copilot does it for you.</span></a>
+  </div>
+
+  <h3 id="way-click">Method A · Double-click</h3>
+  <div class="only-mac">
+    <ol class="steps">
+      <li>Open the <code>RuXt</code> folder in Finder.</li>
+      <li>The first time only: <strong>right-click</strong> <code>Start RuXt.command</code> → <strong>Open</strong> → <strong>Open</strong>. macOS asks because the file came from the internet.</li>
+      <li>A Terminal window appears and prepares RuXt. The first start downloads parts, so give it a minute or two.</li>
+      <li>Your browser opens RuXt. If it doesn't, go to <a href="http://127.0.0.1:12345">http://127.0.0.1:12345</a>.</li>
+    </ol>
+    <div class="warn">If macOS says the file "can't be opened" or is "damaged", open Terminal and run the line below (change the path if you put RuXt elsewhere), then try again.
+      <div class="code"><pre><code>xattr -dr com.apple.quarantine ~/RuXt</code></pre></div>
+    </div>
+  </div>
+  <div class="only-win">
+    <ol class="steps">
+      <li>Open the unzipped <code>RuXt</code> folder in File Explorer.</li>
+      <li>Double-click <code>Install RuXt</code>. If Windows shows "Windows protected your PC", check that you downloaded the ZIP from agent.ruxt.org, then click <strong>More info</strong> → <strong>Run anyway</strong>.</li>
+      <li>If Node.js or Python is missing, the window asks before installing it. Press <kbd>Y</kbd>.</li>
+      <li>It copies RuXt to <code>%USERPROFILE%\RuXt</code> and downloads parts, so give it a few minutes. Every step is shown in the window.</li>
+      <li>Your browser opens RuXt. If it doesn't, go to <a href="http://127.0.0.1:12345">http://127.0.0.1:12345</a>. You can then delete the unzipped folder.</li>
+    </ol>
+    <div class="note">To update or repair RuXt, download the ZIP again and run <code>Install RuXt</code>. Your chats, agents and files are kept.</div>
+  </div>
+
+  <h3 id="way-terminal">Method B · Commands</h3>
+  <div class="only-mac">
+    <p>In Terminal:</p>
+    <div class="code"><pre><code><span class="c"># go to the folder (change the path if needed)</span>
+cd ~/RuXt
+
+<span class="c"># install, start and check RuXt in one go</span>
+./scripts/activate-project.sh</code></pre></div>
+    <p>This installs what RuXt needs, starts the helper and the dashboard, adds a small "RuXt" starter folder to your Desktop, and checks everything answers. Then open <a href="http://127.0.0.1:12345">http://127.0.0.1:12345</a>.</p>
+    <details><summary>Prefer to run each step yourself?</summary><div class="body">
+      <div class="code"><pre><code><span class="c"># run this inside the unzipped ruxt-workspace folder</span>
+bash scripts/setup-from-folder.sh   <span class="c"># dashboard on 12345, helper on 54321</span></code></pre></div>
+      <p>To run RuXt in the open instead (stops when you close Terminal):</p>
+      <div class="code"><pre><code>PORT=12345 npm start</code></pre></div>
+    </div></details>
+  </div>
+  <div class="only-win">
+    <p>In <strong>Command Prompt</strong> (press <kbd>⊞ Win</kbd>, type "cmd", press <kbd>Enter</kbd>), go to the unzipped folder, then run:</p>
+    <div class="code"><pre><code>node ruxt-workspace\scripts\ruxt-windows.cjs install</code></pre></div>
+    <p>Then open <a href="http://127.0.0.1:12345">http://127.0.0.1:12345</a>.</p>
+  </div>
+</section>
+
+<section id="ai">
+  <h2><span class="num">5</span>Method C · Let an AI tool install it</h2>
+  <p class="lead">Open the RuXt folder in an AI coding tool you already use and paste one message. The folder contains <code>RUXT_HANDOFF.md</code>, <code>AGENTS.md</code> and <code>CLAUDE.md</code>, which tell the tool exactly what to do, and what not to touch.</p>
+
+  <p><strong>The message to paste</strong></p>
+  <div class="prompt" id="handoffPrompt">Read RUXT_HANDOFF.md in this folder and set up RuXt for me. Check that Node.js 20+ is installed, install the dependencies, start RuXt, and confirm http://127.0.0.1:12345 answers. Ask me before installing anything new on my computer, and don't create any agents or sample data.<button class="copy" type="button" data-copy="#handoffPrompt">Copy</button></div>
+  <div class="note">The tool will ask for permission to run commands such as <code>npm install</code>. That's expected; allow them. It needs internet access once to download dependencies.</div>
+
+  <details open><summary><span class="logo" style="background:#0d0d0d">◎</span>ChatGPT / Codex app</summary><div class="body">
+    <ol class="steps">
+      <li>Open the Codex app (or Codex inside the ChatGPT desktop app) and sign in.</li>
+      <li>Choose <strong>Open folder</strong> / add a project, and pick your <code>RuXt</code> folder.</li>
+      <li>Start a new task in that folder, paste the message above, and send it.</li>
+      <li>Approve the commands it asks to run. When it reports that <code>127.0.0.1:12345</code> answers, open it in your browser.</li>
+    </ol>
+  </div></details>
+
+  <details><summary><span class="logo" style="background:#0d0d0d">&gt;_</span>Codex CLI</summary><div class="body">
+    <div class="code only-mac"><pre><code>npm install -g @openai/codex      <span class="c"># once</span>
+cd ~/RuXt
+codex                             <span class="c"># sign in with ChatGPT the first time</span></code></pre></div>
+    <div class="code only-win"><pre><code>npm install -g @openai/codex
+cd %USERPROFILE%\RuXt
+codex</code></pre></div>
+    <p>Paste the message. If Codex can't reach the internet for <code>npm install</code>, allow it when asked, or run <code>npm install</code> yourself and tell Codex to continue.</p>
+  </div></details>
+
+  <details><summary><span class="logo" style="background:#d97757">✳</span>Claude Code (terminal) or the Claude desktop app</summary><div class="body">
+    <p><strong>Claude desktop app:</strong> open the <strong>Code</strong> tab, choose your <code>RuXt</code> folder as the working folder, paste the message.</p>
+    <p><strong>Claude Code in a terminal:</strong></p>
+    <div class="code only-mac"><pre><code>curl -fsSL https://claude.ai/install.sh | bash     <span class="c"># once (or: npm install -g @anthropic-ai/claude-code)</span>
+cd ~/RuXt
+claude</code></pre></div>
+    <div class="code only-win"><pre><code>irm https://claude.ai/install.ps1 | iex           <span class="c"># once, in PowerShell (or: npm install -g @anthropic-ai/claude-code)</span>
+cd $env:USERPROFILE\RuXt
+claude</code></pre></div>
+    <p>Claude Code reads <code>CLAUDE.md</code> on its own. Paste the message and approve the commands it proposes.</p>
+  </div></details>
+
+  <details><summary><span class="logo" style="background:#000">⬡</span>Cursor</summary><div class="body">
+    <ol class="steps">
+      <li>Open Cursor → <strong>File → Open Folder…</strong> → choose <code>RuXt</code>.</li>
+      <li>Open the Agent chat (<span class="only-mac"><kbd>⌘</kbd> <kbd>I</kbd></span><span class="only-win"><kbd>Ctrl</kbd> <kbd>I</kbd></span>) and set it to <strong>Agent</strong> mode.</li>
+      <li>Paste the message and allow the terminal commands it wants to run.</li>
+    </ol>
+    <p>Prefer the terminal? Cursor Agent CLI works the same way: <code>cd</code> into the folder, run <code>cursor-agent</code>, paste the message.</p>
+  </div></details>
+
+  <details><summary><span class="logo" style="background:#4f7cf7">✦</span>Gemini CLI</summary><div class="body">
+    <div class="code"><pre><code>npm install -g @google/gemini-cli   <span class="c"># once</span>
+cd <span class="only-mac">~/RuXt</span><span class="only-win">%USERPROFILE%\RuXt</span>
+gemini                              <span class="c"># choose "Login with Google" the first time</span></code></pre></div>
+    <p>Paste the message. Gemini reads <code>AGENTS.md</code> if you add "Read AGENTS.md first" to the start.</p>
+  </div></details>
+
+  <details><summary><span class="logo" style="background:#000">◉</span>GitHub Copilot CLI or VS Code</summary><div class="body">
+    <div class="code"><pre><code>npm install -g @github/copilot      <span class="c"># once</span>
+cd <span class="only-mac">~/RuXt</span><span class="only-win">%USERPROFILE%\RuXt</span>
+copilot                             <span class="c"># sign in with GitHub the first time</span></code></pre></div>
+    <p>In VS Code: <strong>File → Open Folder…</strong> → <code>RuXt</code>, open Copilot Chat in <strong>Agent</strong> mode, paste the message.</p>
+  </div></details>
+
+  <details><summary><span class="logo" style="background:#3b7bf6">∩</span>Antigravity, Windsurf, Kiro, Qoder and other AI editors</summary><div class="body">
+    <p>They all work the same way: open the <code>RuXt</code> folder, open the agent chat, paste the message, and allow the commands it runs.</p>
+  </div></details>
+</section>
+
+<section id="first">
+  <h2><span class="num">6</span>First start</h2>
+  <ol class="steps">
+    <li>Open <a href="http://127.0.0.1:12345">http://127.0.0.1:12345</a>. Bookmark it, or use your browser's <strong>Install app</strong> option to get a RuXt window of its own.</li>
+    <li>RuXt asks what your agents should call you. Type your name.</li>
+    <li>Go to <strong>Settings → AI Servers</strong> and connect at least one AI (next section).</li>
+    <li>Click <strong>Create agent</strong> to make your first agent. This fresh copy starts with none.</li>
+  </ol>
+  <div class="note">Everything you make lives in <code>data/</code>, <code>agents/</code> and <code>outputs/</code> inside the RuXt folder.</div>
+</section>
+
+<section id="app">
+  <h2><span class="num">7</span>Install the RuXt app</h2>
+  <p class="lead">Install the RuXt dashboard from your browser (a PWA). It opens in its own window. The start page on port 54321 is only there when the dashboard is closed.</p>
+  <div class="note">Install it while RuXt is running. That's when it saves the recovery files.</div>
+
+  <details open><summary><span class="logo" style="background:#1a73e8">◐</span>Chrome</summary><div class="body">
+    <ol class="steps">
+      <li>Open <a href="http://127.0.0.1:12345/">http://127.0.0.1:12345</a>.</li>
+      <li>Click the install icon at the right of the address bar, or finish setup and choose <strong>Install app</strong>.</li>
+      <li>No button? Open the <strong>⋮</strong> menu → <strong>Cast, save and share</strong> → <strong>Install page as app…</strong></li>
+      <li>Click <strong>Install</strong>. RuXt appears <span class="only-mac">in Launchpad and your Applications folder (Chrome Apps)</span><span class="only-win">in the Start menu, and you can pin it to the taskbar</span>.</li>
+    </ol>
+  </div></details>
+
+  <details><summary><span class="logo" style="background:#0c7a5a">e</span>Microsoft Edge</summary><div class="body">
+    <ol class="steps">
+      <li>Open <a href="http://127.0.0.1:12345/">http://127.0.0.1:12345</a>.</li>
+      <li>Choose <strong>…</strong> → <strong>Apps</strong> → <strong>Install this site as an app</strong>, or finish setup and choose <strong>Install app</strong>.</li>
+      <li>Click <strong>Install</strong>. <span class="only-win">Edge offers to pin it to the taskbar and Start, and to start it when you sign in.</span><span class="only-mac">It appears in your Applications folder (Edge Apps).</span></li>
+    </ol>
+  </div></details>
+
+  <details class="only-mac"><summary><span class="logo" style="background:#1e88e5">S</span>Safari (macOS 14 or newer)</summary><div class="body">
+    <ol class="steps">
+      <li>Open <a href="http://127.0.0.1:12345/">http://127.0.0.1:12345</a> in Safari.</li>
+      <li>Choose <strong>File → Add to Dock…</strong> and click <strong>Add</strong>.</li>
+    </ol>
+  </div></details>
+
+  <details><summary><span class="logo" style="background:#e66000">F</span>Firefox and other browsers</summary><div class="body">
+    <p>Firefox can't install web apps. Bookmark <a href="http://127.0.0.1:12345/">http://127.0.0.1:12345</a> instead, or use Chrome or Edge for the app.</p>
+  </div></details>
+
+  <p>Open <a href="http://127.0.0.1:12345">http://127.0.0.1:12345</a>. Your browser can install that page as an app.</p>
+</section>
+
+<section id="down">
+  <h2><span class="num">8</span>If RuXt is down</h2>
+  <p class="lead">Work down this list until RuXt is back. Your agents and data stay safe in the RuXt folder at every step.</p>
+
+  <h3>1 · Restart from the RuXt app</h3>
+  <ol class="steps">
+    <li>Open the installed <strong>RuXt</strong> app (Control Center).</li>
+    <li>If it says the dashboard is offline, click <strong>Start bridge</strong> under <strong>Local services</strong>. It reconnects on its own within a few seconds.</li>
+  </ol>
+
+  <h3>2 · Start it from the folder</h3>
+  <p>If the app shows <strong>Offline recovery</strong>, the helper itself isn't running. Start RuXt the normal way:</p>
+  <ul>
+    <li class="only-mac">Double-click <code>Start RuXt.command</code> in the RuXt folder, or in Terminal: <code>cd ~/RuXt &amp;&amp; node scripts/start-local.cjs</code></li>
+    <li class="only-win">Double-click <code>Start RuXt.bat</code> in the RuXt folder, or in Command Prompt: <code>cd /d %USERPROFILE%\RuXt &amp;&amp; node scripts\start-local.cjs</code></li>
+  </ul>
+  <p>The recovery page checks every few seconds and switches back to the Control Center as soon as RuXt answers.</p>
+
+  <h3>3 · Repair</h3>
+  <p>If RuXt still won't start (after an update, a Node.js change, or a broken install), run the repair script. It stops RuXt, reinstalls its parts, and starts it again. It doesn't touch <code>data</code>, <code>agents</code> or <code>outputs</code>.</p>
+  <ol class="steps">
+    <li>Get the script: in the RuXt app's <strong>Offline recovery</strong> page, click <strong>Download repair script</strong>, or use the copy in <code>launcher/recovery/</code> inside the RuXt folder.</li>
+    <li class="only-mac">Right-click <code>Repair RuXt.command</code> → <strong>Open</strong>. If it can't find your RuXt folder, drag the folder into the window and press <kbd>Return</kbd>.</li>
+    <li class="only-win">Double-click <code>Repair RuXt.bat</code> (More info → Run anyway if Windows asks). If it can't find your RuXt folder, paste the folder's path and press <kbd>Enter</kbd>.</li>
+    <li>Wait for "RuXt is running". It needs internet for a minute.</li>
+  </ol>
+
+  <h3>4 · Reinstall</h3>
+  <p>If the RuXt folder is damaged or was deleted, reinstall from the app files the RuXt app saved offline:</p>
+  <ol class="steps">
+    <li>In the RuXt app's <strong>Offline recovery</strong> page, click <strong>Download RuXt app files (ZIP)</strong>. You can also download RuXt again from where you first got it.</li>
+    <li>Unzip it. You get a clean <code>RuXt</code> folder with no agents or data.</li>
+    <li>If your old RuXt folder still exists, copy its <code>data</code>, <code>agents</code> and <code>outputs</code> folders into the new one, replacing the empty ones.</li>
+    <li>Start RuXt (section 4, Method A or B). The first start downloads its parts again.</li>
+  </ol>
+
+  <h3>5 · Bring back older data</h3>
+  <p>RuXt keeps automatic restore points of your workspace. Once it runs, open <strong>Settings → Workspace → Data and privacy</strong> to restore one.</p>
+
+  <div class="card" id="kitLinks">
+    <strong>Recovery files</strong>
+    <p class="lead" style="margin:4px 0 10px">Inside the RuXt folder at <code>launcher/recovery/</code>, and saved offline by the RuXt app.</p>
+    <div class="grid">
+      <a class="card method" data-kit="Repair RuXt.command" download><strong>Repair RuXt.command</strong><span>Mac repair script</span></a>
+      <a class="card method" data-kit="Repair RuXt.bat" download><strong>Repair RuXt.bat</strong><span>Windows repair script</span></a>
+      <a class="card method" data-kit="ruxt-app.zip" download="RuXt-app.zip"><strong>RuXt app files</strong><span>Clean ZIP for reinstalling</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="servers">
+  <h2><span class="num">9</span>Connect AI</h2>
+  <p class="lead">Open <strong>Settings → AI Servers</strong>. RuXt finds AI tools already on your computer and shows each one with a green (connected), amber (on this computer, not connected) or grey (not available) dot.</p>
+  <div class="card">
+    <table>
+      <tr><th>Kind</th><th>Examples</th><th>How to connect</th></tr>
+      <tr><td>CLI AI servers</td><td>ChatGPT (Codex CLI), Claude (Claude Code), Grok (Cursor Agent), Gemini CLI, Copilot CLI, Aider…</td><td>Click <strong>Install</strong>, then <strong>Sign in</strong>. A <span class="only-mac">Terminal</span><span class="only-win">Command Prompt</span> window opens for you to sign in. RuXt never sees your password.</td></tr>
+      <tr><td>Desktop AI servers</td><td>ChatGPT app, Claude app, Cursor, VS Code, Qoder, Kiro…</td><td>Installed apps are found automatically. Some need their matching CLI: click <strong>Create AI server</strong>.</td></tr>
+      <tr><td>Local and private</td><td>Ollama, LM Studio, Jan, GPT4All…</td><td>Start the app and load a model. RuXt connects on its own.</td></tr>
+      <tr><td>API services</td><td>OpenAI, Anthropic, Gemini, OpenRouter, Groq, Mistral…</td><td>Paste your API key. It's stored in <span class="only-mac">the macOS Keychain</span><span class="only-win">an encrypted file only your Windows account can read</span>.</td></tr>
+    </table>
+  </div>
+  <p>Use <strong>Make default</strong>, the ↑ ↓ arrows and <strong>+ Job</strong> on each row to decide which AI does what.</p>
+</section>
+
+<section id="daily">
+  <h2><span class="num">10</span>Start and stop</h2>
+  <div class="grid">
+    <div class="card"><strong>Start</strong>
+      <p class="only-mac">Double-click <code>Start RuXt.command</code>, or run <code>./scripts/start-bridge.sh</code> in the folder.</p>
+      <p class="only-win">Double-click <code>Start RuXt.bat</code>.</p>
+    </div>
+    <div class="card"><strong>Stop</strong>
+      <p class="only-mac">Run <code>./scripts/stop-bridge.sh</code> in the folder.</p>
+      <p class="only-win">Double-click <code>scripts\stop-bridge.bat</code>, or close the two minimised RuXt windows.</p>
+    </div>
+    <div class="card"><strong>Check it's running</strong>
+      <p>Open <a href="http://127.0.0.1:12345">127.0.0.1:12345</a>. The helper page at <a href="http://127.0.0.1:54321">127.0.0.1:54321</a> can start RuXt for you.</p>
+    </div>
+  </div>
+</section>
+
+<section id="update">
+  <h2><span class="num">11</span>Update to a new version</h2>
+  <ol class="steps">
+    <li>Stop RuXt (section 10).</li>
+    <li>Make a copy of your <code>data</code>, <code>agents</code> and <code>outputs</code> folders as a backup.</li>
+    <li>Unzip the new version and copy everything from it into your RuXt folder, replacing the old files. <strong>Don't delete</strong> <code>data</code>, <code>agents</code> or <code>outputs</code>.</li>
+    <li>Start RuXt again. It updates its parts on the first start.</li>
+  </ol>
+  <div class="note">An AI tool can do this too: open the folder and say "Update RuXt with the files in &lt;new folder&gt;, keeping data, agents and outputs."</div>
+</section>
+
+<section id="remove">
+  <h2><span class="num">12</span>Uninstall</h2>
+  <ol class="steps">
+    <li class="only-win">In RuXt, open <strong>Settings → Workspace → Uninstall RuXt</strong>, or double-click <code>Uninstall RuXt</code> in <code>%USERPROFILE%\RuXt\workspace\launcher</code>. It offers a backup first.</li>
+    <li class="only-mac">Stop RuXt.</li>
+    <li class="only-mac">Delete the RuXt folder, plus the "RuXt" folder on your Desktop if the start script made one. This also deletes your agents and data, so back them up first if you want them.</li>
+    <li class="only-mac">Saved API keys: open <strong>Keychain Access</strong>, search "RuXt AI" and delete those entries.</li>
+    <li>AI tools you installed (Codex, Claude Code…) stay on your computer. Remove them the usual way if you no longer need them.</li>
+  </ol>
+</section>
+
+<section id="help">
+  <h2><span class="num">13</span>Troubleshooting</h2>
+
+  <details><summary>"node" or "npm" is not recognised / command not found</summary><div class="body">
+    <p>Node.js isn't installed, or the window was open before you installed it. Install Node (section 2), then close and reopen <span class="only-mac">Terminal</span><span class="only-win">the window</span>.</p>
+  </div></details>
+
+  <details><summary>The dashboard doesn't open / "This site can't be reached"</summary><div class="body">
+    <p>Wait a minute after the first start, then reload. Check the log for the reason:</p>
+    <div class="code only-mac"><pre><code>tail -n 40 ~/RuXt/data/ruxt-bridge.log</code></pre></div>
+    <div class="code only-win"><pre><code>type %USERPROFILE%\RuXt\data\ruxt-bridge.log</code></pre></div>
+  </div></details>
+
+  <details><summary>Port 12345 is already in use</summary><div class="body">
+    <p>Another program is using RuXt's port. Find it:</p>
+    <div class="code only-mac"><pre><code>lsof -nP -iTCP:12345 -sTCP:LISTEN</code></pre></div>
+    <div class="code only-win"><pre><code>netstat -ano | findstr :12345</code></pre></div>
+    <p>Close that program, then start RuXt again. If it's an old RuXt, stop it first (section 10).</p>
+  </div></details>
+
+  <details><summary>npm install fails with "better-sqlite3", "node-gyp" or "prebuild" errors</summary><div class="body">
+    <p>RuXt's database part normally downloads ready-made. This error usually means a very new or unusual Node version. Install Node <strong>22 LTS</strong> and try again.</p>
+    <p class="only-mac">If it still fails, install Apple's build tools: <code>xcode-select --install</code>, then run <code>npm install</code> again.</p>
+    <p class="only-win">If it still fails, install <a href="https://visualstudio.microsoft.com/visual-cpp-build-tools/" target="_blank" rel="noopener">Visual Studio Build Tools</a> with "Desktop development with C++", then run <code>npm install</code> again.</p>
+  </div></details>
+
+  <details class="only-mac"><summary>"Start RuXt.command" can't be opened / is damaged</summary><div class="body">
+    <p>Right-click → <strong>Open</strong> the first time. If that doesn't help:</p>
+    <div class="code"><pre><code>xattr -dr com.apple.quarantine ~/RuXt
+chmod +x ~/RuXt/"Start RuXt.command" ~/RuXt/scripts/*.sh</code></pre></div>
+  </div></details>
+
+  <details class="only-mac"><summary>macOS asks to install "Command Line Tools"</summary><div class="body">
+    <p>The start script uses <code>python3</code>, which comes with them. Click <strong>Install</strong>, wait for it to finish, then start RuXt again.</p>
+  </div></details>
+
+  <details class="only-win"><summary>The .bat window opens and closes straight away</summary><div class="body">
+    <p>Run it from Command Prompt to see the message:</p>
+    <div class="code"><pre><code>cd /d %USERPROFILE%\RuXt
+workspace\launcher\"Start RuXt.bat"</code></pre></div>
+  </div></details>
+
+  <details class="only-win"><summary>An AI tool installed fine but RuXt says it isn't found</summary><div class="body">
+    <p>Close and reopen RuXt so it sees the updated PATH, then click <strong>Refresh</strong> in Settings → AI Servers. Tools installed with npm live in <code>%APPDATA%\npm</code>.</p>
+  </div></details>
+
+  <details><summary>An AI tool shows "Sign in to finish"</summary><div class="body">
+    <p>Click <strong>Sign in</strong> on its row and finish in the window that opens. Then click <strong>Refresh</strong>.</p>
+  </div></details>
+</section>
+
+</main>
+
+<footer>
+  RuXt is open source under the MIT License. See <code>LICENSE</code> in the RuXt folder.
+</footer>
+
+<script>
+  (function () {
+    var body = document.body;
+    var saved = null;
+    try { saved = localStorage.getItem('ruxt-guide-os'); } catch (e) {}
+    var guess = /Win/i.test(navigator.userAgentData ? navigator.userAgentData.platform : navigator.platform) ? 'win' : 'mac';
+    function setOs(os) {
+      body.setAttribute('data-os', os);
+      document.querySelectorAll('.os-switch button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.os === os)); });
+      try { localStorage.setItem('ruxt-guide-os', os); } catch (e) {}
+    }
+    setOs(saved || guess);
+    document.querySelectorAll('.os-switch button').forEach(function (b) { b.addEventListener('click', function () { setOs(b.dataset.os); }); });
+
+    // Copy buttons on every code block.
+    document.querySelectorAll('pre').forEach(function (pre) {
+      if (pre.parentElement.querySelector('.copy')) return;
+      var btn = document.createElement('button'); btn.className = 'copy'; btn.type = 'button'; btn.textContent = 'Copy';
+      pre.parentElement.style.position = 'relative'; pre.parentElement.appendChild(btn);
+      btn.addEventListener('click', function () { copy(pre.innerText.split('\n').map(function (l) { return l.replace(/\s+#.*$/, ''); }).filter(function (l) { return l.trim() && !/^\s*#/.test(l); }).join('\n'), btn); });
+    });
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () { var el = document.querySelector(btn.dataset.copy); copy(el.firstChild.textContent.trim(), btn); });
+    });
+    var kitBase = /\/recovery\/[^\/]*$/.test(location.pathname) ? './' : 'launcher/recovery/';
+    document.querySelectorAll('[data-kit]').forEach(function (a) { a.href = kitBase + encodeURIComponent(a.dataset.kit); });
+    function copy(text, btn) {
+      var done = function () { btn.textContent = 'Copied'; btn.classList.add('done'); setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+      function fallback() { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) {} t.remove(); }
+    }
+  })();
+</script>
+</body>
+</html>

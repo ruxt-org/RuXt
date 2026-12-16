@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<!--
+  RuXt starter · Greeting card · Birthday cake (3D)
+  RuXt joins this file with ../shared/*, in the places marked with their names, into one
+  self-contained card: no network, no libraries, works offline.
+
+  RuXt fills only the JSON in #card-data. The AI never writes HTML, CSS or code,
+  but it writes every text on the card, buttons and hints included.
+  Escape "<" as < when writing the JSON into this file.
+
+  Field      Limit            Meaning
+  lang       language code    Language the card is written in
+  title      48 characters    Front of the card
+  message    4 lines of 90    Inside of the card
+  notes      6 of 32          One wish per candle
+  secret     90 characters    Found inside the cake
+  words      see WORDS        Envelope, greeting, signature, buttons and hints
+  look       strawberry | blueberry | pistachio
+  preview    true shows the look switch; saved cards use false
+  blank      true shows an unwritten envelope (RuXt, before the AI has answered)
+  Longer text is trimmed at a word.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A birthday card</title>
+<script type="application/json" id="card-data">
+{
+  "lang": "en",
+  "title": "Happy birthday, Grandma",
+  "message": [
+    "Today the kettle goes on for you.",
+    "The garden can wait an hour, and so can the washing up.",
+    "Sit down, have the big slice, and let us fuss over you for once."
+  ],
+  "notes": [
+    "tea that stays hot",
+    "roses that behave",
+    "no weeds till spring",
+    "a long phone call",
+    "a seat in the sun",
+    "cake for breakfast"
+  ],
+  "secret": "The biggest slice was always going to be yours.",
+  "words": {
+    "envelope": "For Grandma",
+    "greeting": "Dear Grandma,",
+    "signature": "Love, Maya",
+    "breakSeal": "Break the seal",
+    "openCard": "Open the card",
+    "showCake": "Now, the cake",
+    "candles": "Tap the candles out",
+    "candlesHint": "Each one holds a wish. Drag to turn the cake.",
+    "makeWish": "Make a wish…",
+    "hiddenHint": "There's something hidden in the cake.",
+    "cutCake": "Cut the cake",
+    "readWishes": "Read the wishes",
+    "wishesTitle": "Your six wishes",
+    "playAgain": "Play again"
+  },
+  "look": "strawberry",
+  "preview": true
+}
+</script>
+<style>
+  :root {
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --text: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Candara, system-ui, sans-serif;
+    --table: #f0b7ae; --paper: #fff8f0; --ink: #4b1721; --main: #c5283d; --deep: #951a2d; --accent: #f4b63f;
+  }
+  [data-look="blueberry"] { --table: #aebfe6; --paper: #fbfaf2; --ink: #1b2350; --main: #34459f; --deep: #232f78; --accent: #ffc94d; }
+  [data-look="pistachio"] { --table: #bcd6a8; --paper: #fffbf0; --ink: #2c2a16; --main: #3c6b3a; --deep: #294d28; --accent: #f2b04a; }
+/*@ base.css @*/
+  .wick { position: fixed; z-index: 2; top: 0; left: 0; border: 0; padding: 0; background: none; border-radius: 14px; touch-action: none; }
+  .wick:disabled { pointer-events: none; }
+  .wish { position: fixed; z-index: 3; top: 0; left: 0; pointer-events: none; white-space: nowrap; color: #fff3e2; font: italic 400 clamp(19px, 5vw, 26px)/1.2 var(--display); text-shadow: 0 1px 10px rgb(0 0 0 / .55); animation: rise 2.9s ease-out both; }
+  @keyframes rise { 0% { opacity: 0; translate: -50% 10px; } 15%, 70% { opacity: 1; } 100% { opacity: 0; translate: -50% -74px; } }
+
+  #plain { position: fixed; inset: 0; overflow: auto; padding: 90px 24px 40px; background: var(--table); }
+  #plain article { max-width: 460px; margin: auto; padding: 36px; border-radius: 10px; background: var(--paper); font: 400 20px/1.45 var(--display); overflow-wrap: anywhere; }
+  #plain h1 { margin: 0 0 20px; font-weight: 400; line-height: 1.1; }
+
+  @media (max-width: 360px) { #acts { gap: 8px; } .go { padding: 12px 16px; font-size: 16px; } #say .sign { font-size: 20px; } }
+  @media (max-height: 520px) and (min-width: 600px) {
+    #say { left: 74%; width: min(46%, 380px); top: 66px; }
+    #say h2 { font-size: 28px; } #say .long { font-size: 20px; } #say p { font-size: 15px; margin-top: 2px; }
+    #acts { left: 74%; bottom: 18px; max-width: 48%; } .go { padding: 10px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #say > *, .go { animation: none; }
+    .wish { animation: still 2.9s both; translate: -50% -30px; }
+    @keyframes still { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<fieldset class="pill" id="looks" hidden><legend class="sr">Card look</legend></fieldset>
+<main>
+  <div id="say"></div>
+  <div id="wicks" role="group" hidden></div>
+  <div id="acts"></div>
+  <div id="plain" hidden></div>
+</main>
+<div class="sr" id="live" aria-live="polite"></div>
+<script>
+(() => {
+  "use strict";
+/*@ core.js @*/
+  // ================= text =================
+  // Every word comes from the AI. Most characters per entry of "words":
+  const WORDS = { envelope: 40, greeting: 44, signature: 44, breakSeal: 26, openCard: 26, showCake: 26, candles: 40, candlesHint: 80, makeWish: 40, hiddenHint: 80, cutCake: 26, readWishes: 26, wishesTitle: 40, playAgain: 26 };
+  let raw = {};
+  try { raw = JSON.parse($("card-data").textContent) || {}; } catch (_) {}
+  const framed = window.parent !== window;  // inside RuXt's preview
+  const trim = (value, most) => {
+    const text = typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
+    const chars = Array.from(text);
+    if (chars.length <= most) return text;
+    const cut = chars.slice(0, most - 1).join(""), space = cut.lastIndexOf(" ");
+    return (space > most * .6 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, "") + "…";
+  };
+  const many = (key, count, most) => (Array.isArray(raw[key]) ? raw[key] : []).map((v) => trim(v, most)).filter(Boolean).slice(0, count);
+  const data = {}, words = {};
+  let blank = false;
+  function readCard() {
+    Object.assign(data, { title: trim(raw.title, 48), secret: trim(raw.secret, 90), message: many("message", 4, 90), notes: many("notes", 6, 32) });
+    for (const key in WORDS) words[key] = trim(raw.words?.[key], WORDS[key]);
+    blank = raw.blank === true || !data.title || !data.message.length || data.notes.length < 6;
+    document.title = data.title || "🎂";
+    if (/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(raw.lang || "")) document.documentElement.lang = raw.lang;
+  }
+  readCard();
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ================= looks =================
+  const LOOKS = {
+    strawberry: { dot: "#c5283d", table: "#f0b7ae", night: "#1d0a12", ink: "#4b1721", paper: "#fff6ec", env: "#c5283d", envDeep: "#a31d31", flap: "#d9475a", liner: "#ffd9cf",
+      body: "#ffc9c9", glaze: "#b8152e", cream: "#fff3e6", berry: "#c3122b", sponge: "#f3cd84", jam: "#c32040", plate: "#fff7f2", a: "#d42c45", b: "#ffd27a", gold: "#f1b544" },
+    blueberry: { dot: "#34459f", table: "#aebfe6", night: "#0a0d24", ink: "#1b2350", paper: "#fbfaf2", env: "#34459f", envDeep: "#293884", flap: "#5467c6", liner: "#dfe6ff",
+      body: "#b7c5f7", glaze: "#27368f", cream: "#fff8e6", berry: "#3a2a8c", sponge: "#f3d692", jam: "#5d34a0", plate: "#fbfbff", a: "#3a4db5", b: "#ffd257", gold: "#f3bf4a" },
+    pistachio: { dot: "#3c6b3a", table: "#bcd6a8", night: "#0c1710", ink: "#2c2a16", paper: "#fffaf0", env: "#3c6b3a", envDeep: "#30572f", flap: "#5d9159", liner: "#e8f3d9",
+      body: "#c4dfa2", glaze: "#4d2716", cream: "#fff6e4", berry: "#c21f3f", sponge: "#f0cf8e", jam: "#d6494f", plate: "#fffdf6", a: "#4b8148", b: "#ffb866", gold: "#eeb24a" }
+  };
+  const lin = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
+  let look = LOOKS.strawberry, col = {};
+
+/*@ sound.js @*/
+  // ================= engine =================
+  const canvas = $("stage");
+  const gl = canvas.getContext("webgl2", { antialias: true, powerPreference: "high-performance" });
+  if (!gl) {  // Very old device: the words still arrive.
+    const page = make("article");
+    page.append(make("h1", data.title), make("p", words.greeting), ...data.message.map((m) => make("p", m)), make("p", data.secret));
+    if (words.signature) page.append(make("p", words.signature));
+    $("plain").append(page); $("plain").hidden = false;
+    return;
+  }
+/*@ engine.js @*/
+  // ================= models =================
+  const R = 1.35, H = 1.25, BASE = .62, HALF = PI / 9;  // the slice is 40 degrees wide, facing the viewer
+  const drips = Array.from({ length: 21 }, (_, k) => ({ a: (k + (rnd() - .5) * .55) / 21 * TAU, w: .068 + rnd() * .04, l: .15 + rnd() * .42 }));
+  const dripAt = (th) => drips.reduce((most, d) => { const x = abs(((th - d.a + PI * 3) % TAU) - PI) / d.w; return x < 1 ? max(most, (d.l - d.w * R * 1.15 * (1 - sqrt(1 - x * x))) * (1 - x ** 9)) : most; }, 0);
+  const round = rounded([[R, 0], [R, H], [0, H]], .13, 8), combed = [];
+  for (let k = 0; k <= 70; k += 1) { const y = k / 70 * (H - .14); combed.push([R + .011 * sin(y * 64) * smooth(0, .05, y) * smooth(H - .14, H - .24, y), y]); }
+  combed.push(...round.slice(1));
+  const glazeAt = (th, v) => {
+    const fall = .13 + .03 * sin(th * 5) + dripAt(th), up = .035;
+    let r, y;
+    if (v < .3) { r = v / .3 * (R - .13); y = H + up; } else if (v < .5) { const a = (v - .3) / .2 * PI / 2; r = R - .13 + (.13 + up) * sin(a); y = H - .13 + (.13 + up) * cos(a); } else {
+      const q = (v - .5) / .5, t = q * fall; r = R + up * (.42 + .58 * sqrt(max(0, 1 - q ** 4))) - .05 * smooth(.95, 1, q) + .035 * dripAt(th) * sin(PI * q) ** 2; y = H - .13 - t; }
+    return [r * sin(th), y, r * cos(th)];
+  };
+  function cakePart(a0, a1, cut) {
+    const span = (a1 - a0) / TAU, part = { body: lathe(combed, a0, a1, Math.ceil(150 * span)), glaze: surf((u, v) => glazeAt(mix(a0, a1, u), v), Math.ceil(1000 * span), 40), sponge: shape(), cream: shape(), jam: shape() };
+    const quad = (g, a, s, r0, r1, y0, y1) => add(g, { p: [[r0, y0], [r1, y0], [r1, y1], [r0, y1]].flatMap(([r, y]) => [r * sin(a), y, r * cos(a)]), n: [0, 1, 2, 3].flatMap(() => [s * cos(a), 0, -s * sin(a)]), t: [0, 0, 1, 0, 1, 0, 0, 0], i: [0, 1, 2, 0, 2, 3] });
+    for (const [a, s] of [[a0, -1], [a1, 1]]) {
+      const edge = R - .075, top = H - .07;
+      [[0, .36, "sponge"], [.36, .405, "cream"], [.405, .45, "jam"], [.45, .77, "sponge"], [.77, .815, "cream"], [.815, .86, "jam"], [.86, top, "sponge"]].forEach(([y0, y1, k]) => quad(part[k], a, s, 0, edge, y0, y1));
+      quad(part.cream, a, s, edge, R, 0, H - .1); quad(part.cream, a, s, 0, R - .05, top, H);
+      quad(part.glaze, a, s, 0, R - .1, H, H + .035);
+    }
+    const inside = (a) => { const x = ((a + PI) % TAU + TAU) % TAU - PI; return cut ? abs(x) < HALF : abs(x) > HALF; };
+    part.swirl = shape(); part.berry = shape(); part.stem = shape(); part.bits = [shape(), shape(), shape()];
+    const swirl = surf((u, v) => { const a = u * TAU, r = .205 * (1 - v) ** .72 * (1 + .17 * cos(5 * a + v * 8)) * (.82 + .18 * smooth(0, .18, v)); return [r * sin(a), v * .26, r * cos(a)]; }, 50, 26);
+    for (let k = 0; k < 9; k += 1) if (inside(k * TAU / 9 + .001)) {
+      const a = k * TAU / 9, m = mul(RY(a), T(0, H + .03, R - .235));
+      add(part.swirl, swirl, m); add(part.berry, ball(.105, 22, 16), mul(m, T(0, .29, 0)));
+      add(part.stem, tube([[0, .38, 0], [.01, .46, .01], [.05, .54, .02], [.11, .60, .02]], .009, 6), mul(m, RY(k * 2.1)));
+    }
+    for (let k = 0; k < 45; k += 1) if (inside(k * TAU / 45 + .001)) add(part.swirl, ball(.083, 14, 10), mul(RY(k * TAU / 45), T(0, .06, R + .035), S(1, .9, 1)));
+    seed = 31;
+    for (let k = 0; k < 330; k += 1) {
+      const a = rnd() * TAU, lift = rnd() ** 2.2, spin = rnd() * PI, topside = k % 7 === 0, rr = .95 * sqrt(rnd()) ;
+      if (!inside(a) || min(...[-HALF, HALF].map((e) => abs(((a - e + PI * 3) % TAU) - PI))) < .04) continue;
+      const m = topside ? mul(RY(a), T(0, H + .045, rr), RY(spin)) : mul(RY(a), T(0, .17 + lift * .52, R + .012), RZ(spin));
+      add(part.bits[k % 3], ball(.0135, 7, 6), mul(m, S(2.9, 1, 1)));
+    }
+    return part;
+  }
+  const upload = (part) => Object.fromEntries(Object.entries(part).map(([k, g]) => [k, Array.isArray(g) ? g.map((x) => mesh(x)) : mesh(g)]));
+  const whole = upload(cakePart(HALF, TAU - HALF, false)), slice = upload(cakePart(-HALF, HALF, true));
+
+  const M = {};
+  M.stand = mesh(lathe(rounded([[0, .02], [.78, .02], [.80, .05], [.30, .14], [.17, .30], [.24, .46], [1.0, .52], [1.82, .57], [1.90, .63], [1.84, .655], [1.72, .615], [0, .615]], .07, 6), 0, TAU, 96));
+  M.rim = mesh(tube(Array.from({ length: 121 }, (_, k) => [1.885 * sin(k / 120 * TAU), .638, 1.885 * cos(k / 120 * TAU)]), .017, 8));
+  M.dish = mesh(lathe(rounded([[0, .03], [.55, .03], [.90, .10], [.94, .125], [.90, .13], [.58, .065], [0, .065]], .05, 5), 0, TAU, 72));
+  M.candle = mesh(join(surf((u, v) => { const a = u * TAU, r = .056 * (1 + .07 * cos(4 * (a + v * 4))); return [r * sin(a), v * .62, r * cos(a)]; }, 32, 30), lathe([[.056, .62], [.03, .632], [0, .62]], 0, TAU, 20)));
+  M.thread = mesh(tube([[0, .61, 0], [.004, .66, 0], [.014, .70, 0]], .008, 6));
+
+/*@ envelope.js @*/
+  const CW = 2.9, CH = 4.1;
+  M.page = mesh(slab(boxOutline(CW, CH, .07), .03, .006));
+  M.lace = mesh(slab(scallops(1.17, 20, .15), .045, .02)); M.lace2 = mesh(slab(scallops(1.0, 17, .13), .05, .02)); M.disc = mesh(slab(around(80, () => .93), .05, .02));
+  M.ring = mesh(tube(Array.from({ length: 97 }, (_, k) => [.935 * cos(k / 96 * TAU), .935 * sin(k / 96 * TAU), 0]), .016, 8));
+  const onRing = (odd, g) => { const out = shape(); for (let k = 0; k < 16; k += 1) if (k % 2 === odd) add(out, g, mul(RZ(k / 16 * TAU + .2), T(1.06, 0, 0))); return out; };
+  const petals = join(...Array.from({ length: 5 }, (_, k) => add(shape(), ball(.05, 12, 8), mul(RZ(k / 5 * TAU), T(.058, 0, 0), S(1, 1, .6)))));
+  M.cardBerry = mesh(onRing(0, ball(.072, 18, 12))); M.cardPetal = mesh(onRing(1, petals)); M.cardHeart = mesh(onRing(1, ball(.036, 12, 8)));
+  M.note = mesh(slab(boxOutline(.78, .56, .04), .014, .004)); M.noteHeart = mesh(slab(heartOutline(.17), .05, .02));
+  M.floor = mesh({ p: [-40, 0, -40, 40, 0, -40, 40, 0, 40, -40, 0, 40], n: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], t: [0, 0, 0, 0, 0, 0, 0, 0], i: [0, 1, 2, 0, 2, 3] });
+
+  // ---------- printed paper ----------
+/*@ paper.js @*/
+  const P = {
+    cover: picture(580, 820, (x, w, h) => { x.fillStyle = look.env; x.fillRect(0, 0, w, h); x.fillStyle = look.flap; dots(x, w, h, 58, 6); x.strokeStyle = look.gold; x.lineWidth = 5; x.strokeRect(24, 24, w - 48, h - 48); x.fillStyle = look.gold; for (const [a, b] of [[64, 66], [w - 64, 66], [64, h - 60], [w - 64, h - 60]]) heart2d(x, a, b, 15); }),
+    inner: picture(580, 820, (x, w, h) => { x.fillStyle = look.liner; x.fillRect(0, 0, w, h); x.fillStyle = look.flap; x.globalAlpha = .5; for (let j = 0; j < 12; j += 1) for (let i = 0; i < 8; i += 1) heart2d(x, i * 82 + (j % 2 ? 41 : 0) + 4, j * 74 + 8, 11); }),
+    liner: picture(700, 480, (x, w, h) => { x.fillStyle = look.liner; x.fillRect(0, 0, w, h); x.fillStyle = look.flap; x.globalAlpha = .65; dots(x, w, h, 44, 8); }),
+    name: picture(1200, 410, (x, w, h) => {
+      x.fillStyle = look.env; x.fillRect(0, 0, w, h); x.fillStyle = "#fffaf2"; x.textAlign = "center"; x.textBaseline = "middle";
+      let px = 104; do { px -= 4; x.font = font(px); } while (px > 34 && x.measureText(words.envelope).width > 640);
+      if (!blank) x.fillText(words.envelope, w / 2, h * .63);
+    }),
+    title: picture(800, 800, (x, w) => {
+      x.fillStyle = look.cream; x.fillRect(0, 0, w, w); x.fillStyle = look.ink; x.textAlign = "center"; x.textBaseline = "middle";
+      let px = 132, lines;
+      do { px -= 4; x.font = font(px); lines = wrap(x, data.title, w * .74); } while (px > 40 && (lines.length * px * 1.06 > w * .60 || lines.some((l, k) => { const y = abs(k - (lines.length - 1) / 2) * px * 1.06 + px * .4; return x.measureText(l).width > 2 * sqrt(max(0, (w * .435) ** 2 - y * y)); })));
+      lines.forEach((l, k) => x.fillText(l, w / 2, w / 2 + (k - (lines.length - 1) / 2) * px * 1.06 + px * .04));
+    }),
+    page: picture(1160, 1640, (x, w, h) => {
+      x.fillStyle = look.paper; x.fillRect(0, 0, w, h); x.fillStyle = look.flap;
+      x.fillRect(0, 0, w, 92); for (let k = 0; k < 10; k += 1) { x.beginPath(); x.roundRect(k * w / 10 + 4, 40, w / 10 - 8, 92 + [40, 96, 24, 128, 60, 20, 110, 48, 84, 30][k], 60); x.fill(); }
+      x.fillStyle = look.env; x.fillRect(0, 0, w, 34); x.fillStyle = look.gold; heart2d(x, w / 2, h - 110, 24);
+      writePage(x, w, h);
+    }),
+    paper: picture(8, 4, (x) => [look.a, look.b, look.cream, look.gold, look.flap, look.berry, look.a, look.b].forEach((c, k) => { x.fillStyle = c; x.fillRect(k, 0, 1, 4); }))
+  };
+
+  // ---------- surfaces ----------
+  const mat = (c, o = {}) => ({ c, c2: "gold", rough: .6, coat: .25, wrap: .25, bump: 0, freq: 20, ...o });
+  const PAPER = { rough: .85, coat: .08, wrap: .3, bump: .035, freq: 60 };
+  const X = {
+    body: mat("body", { rough: .5, coat: .35, wrap: .45, bump: .03, freq: 16 }), glaze: mat("glaze", { rough: .2, coat: 1.5, wrap: .2 }), cream: mat("cream", { rough: .5, coat: .3, wrap: .5 }),
+    sponge: mat("sponge", { rough: .9, coat: .05, wrap: .4, bump: .12, freq: 40, pores: .5 }), jam: mat("jam", { rough: .22, coat: 1.2 }), berry: mat("berry", { rough: .16, coat: 1.7 }), stem: mat("stem", { rough: .5 }),
+    bitsA: mat("a", { rough: .3, coat: .7 }), bitsB: mat("b", { rough: .3, coat: .7 }), bitsC: mat("cream", { rough: .3, coat: .7 }),
+    plate: mat("plate", { rough: .22, coat: 1 }), gold: mat("gold", { rough: .28, coat: 1, metal: .85 }), candleA: mat("a", { c2: "cream", stripe: 1, near: .42, rough: .35, coat: .6, wrap: .5 }), candleB: mat("b", { c2: "cream", stripe: 1, near: .42, rough: .35, coat: .6, wrap: .5 }), thread: mat("soot"),
+    env: mat("env", PAPER), envDeep: mat("envDeep", PAPER), flap: mat("flap", PAPER), wax: mat("gold", { rough: .3, coat: 1.1, metal: .45, bump: .02, freq: 9 }), paper: mat("paper", PAPER),
+    lace: mat("liner", PAPER), lace2: mat("flap", PAPER), floor: mat("floor", { floor: 1, wrap: .2 }), string: mat("plate")
+  };
+  for (const k in P) X[`_${k}`] = mat("paper", { ...PAPER, tex: P[k].tex, ...(k === "paper" ? { bump: 0, rough: .45, coat: .5 } : {}) });
+
+  // ================= state, tweens, camera =================
+  const SPOT = Array.from({ length: 6 }, (_, k) => { const a = PI / 6 + k * PI / 3; return [.64 * sin(a), H + .03, .64 * cos(a)]; });
+  const SHOTS = {
+    env: [0, 2.2, 0, 5.0, 3.8, .12], envOpen: [0, 3.5, 0, 5.2, 7.2, .10], card: [0, 2.45, 0, 3.25, 4.5, .07], open: [0, 2.45, 0, 3.2, 4.5, .07], openWide: [-1.2, 2.45, 0, 6.0, 4.8, .07],
+    cake: [0, 1.72, 0, 4.15, 3.5, .30], cut: [.22, 1.02, .8, 4.9, 4.75, .38]
+  };
+  let s, cam, box = null, tweens = [], timers = [], scene = "", now = 0;
+  const fresh = () => ({ night: 0, env: 1, ex: 0, bob: 1, seal: 0, flap: 0, slide: 0, pose: 0, relief: .12, cover: 0, flat: 0, cake: 0, lit: [0, 0, 0, 0, 0, 0], burn: [0, 0, 0, 0, 0, 0], cut: 0, dish: 0, note: 0, balloons: 0, fly: 0, card: 1 });
+/*@ motion.js @*/
+/*@ props.js @*/
+  // ---------- the cake and everything around it ----------
+  let cakeM = I();
+  function stage() {
+    list = []; flames = [];
+    const t = now / 1000, bob = calm.matches ? 0 : s.bob;
+    const tilt = mul(RY(turn.yaw * (1 - s.flat) * .999), RX(turn.pitch * (1 - s.flat)));
+    const air = mul(T(0, 2.2 + .07 * sin(t * 1.5) * bob, 0), tilt, RZ(.035 * sin(t * 1.1) * bob), RX(-.04 * bob));
+    putEnvelope(air);
+    if (s.card > 0 && (s.slide > 0 || s.env > .5)) {
+      const p = s.pose, f = s.flat, rise = s.slide * 3.35;
+      const m = mul(T(f * CW / 2 , mix(mix(0, 2.45, p) , .03, f), mix(0, .15, f)), p < 1 ? mul(T(0, (1 - p) * (2.2 + .07 * sin(t * 1.5) * bob + rise), 0)) : I(), tilt, RX(-f * PI / 2), RZ((1 - p) * PI / 2));
+      put(M.page, X._page, m);
+      const c = mul(m, T(-CW / 2, 0, .035), RY(-s.cover * mix(2.72, 3.12, f)), T(CW / 2, 0, 0)), r = max(.01, s.relief * (1 - f));
+      put(M.page, X._cover, c); put(M.page, X._inner, mul(c, T(0, 0, -.012), RY(PI), S(.995, .995, .8)));
+      const up = (z) => mul(c, T(0, 0, .015 + z * r), S(1, 1, r));
+      if (f < .98) {
+        put(M.lace, X.lace, up(.09)); put(M.lace2, X.lace2, up(.20)); put(M.disc, X._title, up(.31)); put(M.ring, X.gold, up(.34));
+        put(M.cardBerry, X.berry, up(.27)); put(M.cardPetal, X.cream, up(.25)); put(M.cardHeart, X.bitsB, up(.285));
+      }
+    }
+    if (s.cake > 0) {
+      const g = max(.001, s.cake), base = mul(RY(turn.yaw), S(mix(.55, 1, min(1, g)) * mix(1, g, .25), g, mix(.55, 1, min(1, g)) * mix(1, g, .25)));
+      put(M.stand, X.plate, base); put(M.rim, X.gold, base);
+      cakeM = mul(base, T(0, BASE, 0));
+      const pieces = (part, m) => {
+        put(part.body, X.body, m); put(part.glaze, X.glaze, m); put(part.swirl, X.cream, m); put(part.berry, X.berry, m); put(part.stem, X.stem, m);
+        part.bits.forEach((b, k) => put(b, [X.bitsA, X.bitsB, X.bitsC][k], m));
+        if (s.cut > 0) { put(part.sponge, X.sponge, m); put(part.cream, X.cream, m); put(part.jam, X.jam, m); }
+      };
+      pieces(whole, cakeM);
+      const c = s.cut, out = smooth(0, .42, c), go = smooth(.3, 1, c), hop = sin(PI * clamp((c - .25) / .75)) * .42;
+      const from = [0, BASE, .85 + out * .85], to = [1.42, .07, 2.45], pos = [0, 1, 2].map((k) => mix(from[k], to[k], go));
+      pieces(slice, mul(base, T(pos[0], pos[1] + hop, pos[2]), RY(go * 1.72), T(0, 0, -.85)));
+      if (s.dish > 0) { const d = mul(base, T(1.42, 0, 2.45), S(max(.01, s.dish))); put(M.dish, X.plate, d); }
+      if (s.note > 0) { const n = s.note, m = mul(base, T(0, mix(BASE + .55, BASE + .62, n), mix(.55, 1.28, n)), RY(.1 * sin(t * 1.3) * bob), RZ(-.09 + .03 * sin(t * 1.7) * bob), RX(-.12), S(mix(.6, 1.05, n))); put(M.note, X.paper, m); put(M.noteHeart, X.berry, mul(m, T(0, -.01, .03))); }
+      SPOT.forEach((p, k) => {
+        const m = mul(cakeM, T(...p)); put(M.candle, k % 2 ? X.candleB : X.candleA, m, { glow: s.lit[k] * s.night * .5 }); put(M.thread, X.thread, m);
+        flames.push({ p: at(m, [.012, .84, 0]), tip: at(m, [0, .72, 0]), foot: at(m, [0, .1, 0]), lit: s.lit[k], smoke: s.burn[k] });
+      });
+    }
+    putBalloons(t, bob);
+    if (bits.length) put(bitMesh, X._paper, I());
+  }
+
+/*@ draw.js @*/
+  // ================= story =================
+  const SCENE = {  // what the shared code asks this card
+    turns: ["cake", "party"], tap: (k) => blow(k),
+    shade: () => [0, 0, BASE + H * s.cake, R],  // candle light stops at the cake's edge
+    blob: () => [0, 0, 2.3, s.cake > 0 ? .45 : 0, 1.42, 2.45, 1.15, 0],
+    landing: (d) => (d < .95 ? BASE + H + .05 : d < 1.7 ? -9 : .012)  // confetti rests on the cake or the table
+  };
+/*@ play.js @*/
+  const sign = () => (words.signature ? [make("p", words.signature, "sign")] : []);
+  const wicks = SPOT.map((_, k) => { const b = button("", (e) => blow(e.detail ? nearest(e) : k), "wick"); $("wicks").append(b); return b; });
+  let main = null, left = 6;  // main: what a tap on the scene does
+
+  function reset(first) {
+    tweens = []; timers = []; bits.length = 0; left = 6; s = fresh(); box = null;
+    const v = SHOTS.env; cam = { x: v[0], y: v[1], z: v[2], w: v[3], h: v[4], p: v[5] };
+    Object.assign(turn, { yaw: first ? 0 : turn.yaw % TAU, pitch: 0, v: 0, home: null });
+    ink.lines = []; ink.show = 1; P.page.draw();
+    document.body.classList.remove("night"); scene = "env"; say(); $("wicks").hidden = true;
+    wicks.forEach((b, k) => { b.disabled = false; b.setAttribute("aria-label", `${words.candles} ${k + 1}`); });
+    if (blank) { main = null; $("acts").replaceChildren(); return; }
+    const b = button(words.breakSeal, openEnvelope); $("acts").replaceChildren(b); main = openEnvelope;
+    tell(words.envelope);
+    if (!first) focus(b);
+  }
+  function openEnvelope() {
+    main = null; $("acts").replaceChildren(); puff(.2, .2); tone(SCALE[0], .35); tone(SCALE[2], .6);
+    tween(s, "bob", 0, 300); tween(s, "seal", 1, 800, "in"); tween(s, "flap", 1, 900, "io", 260); shoot("envOpen", 1100);
+    tween(s, "slide", 1, 1000, "io", 950);
+    tween(s, "ex", 1, 900, "in", 1750); tween(s, "pose", 1, 1100, "io", 1850); shoot("card", 1100, 1900);
+    tween(s, "relief", 1, 1300, "spring", 2700);
+    wait(2800, () => {
+      s.env = 0; scene = "card"; main = openCard; tone(SCALE[4], 0, 1.3);
+      const b = button(words.openCard, openCard); $("acts").replaceChildren(b); focus(b); tell(data.title);
+    });
+  }
+  function openCard() {
+    main = null; $("acts").replaceChildren(); puff(.35, .1);
+    tween(s, "cover", 1, 1300); shoot(innerWidth / innerHeight > 1.15 ? "openWide" : "open", 1300);
+    const lines = [words.greeting, ...data.message], slot = ink.lines = lines.map(() => 0);
+    lines.forEach((_, k) => { tween(slot, k, 1, 700, "out", 900 + k * 800, () => P.page.draw()); wait(900 + k * 800, () => tone(SCALE[k % 6], 0, 1.2, .05)); });
+    tell(lines.join(" "));
+    wait(1000 + lines.length * 800, () => { const b = button(words.showCake, toCake); $("acts").replaceChildren(b); focus(b); });
+  }
+  function toCake() {
+    main = null; $("acts").replaceChildren(); puff(.4, .08);
+    tween(ink, "show", 0, 450, "io", 0, () => P.page.draw());
+    tween(s, "flat", 1, 1100, "io", 150); tween(s, "night", 1, 1200, "io", 300); shoot("cake", 1400, 200);
+    document.body.classList.add("night");
+    tween(s, "cake", 1, 1500, "spring", 1000);
+    SPOT.forEach((_, k) => { tween(s.lit, k, 1, 500, "out", 2000 + k * 170); wait(2000 + k * 170, () => tone(SCALE[k], 0, .7, .05)); });
+    wait(1000, () => { scene = "cake"; turn.home = null; puff(.3, .1); say(words.candles, make("p", words.candlesHint)); });
+    wait(3100, () => { $("wicks").hidden = false; focus(wicks[0]); tell(`${words.candles}. ${words.candlesHint}`); });
+  }
+  function blow(k) {
+    if (k < 0 || wicks[k].disabled || s.lit[k] < .5) return;
+    wicks[k].disabled = true; left -= 1;
+    tween(s.lit, k, 0, 190, "out"); s.burn[k] = 0; tween(s.burn, k, 1, 2600, "line", 60);
+    puff(); tone(SCALE[5 - left], .08);
+    const wish = make("span", data.notes[k], "wish"), p = toScreen(flames[k].p);
+    document.querySelectorAll(".wish").forEach((w) => w.remove()); document.body.append(wish);
+    const half = wish.offsetWidth / 2 + 12; wish.style.left = `${clamp(p[0], half, innerWidth - half)}px`; wish.style.top = `${p[1] - 44}px`;
+    setTimeout(() => wish.remove(), 2950);
+    tell(data.notes[k]);
+    const next = wicks.find((w, n) => n > k && !w.disabled) || wicks.find((w) => !w.disabled);
+    if (next) { focus(next); return; }
+    $("wicks").hidden = true; say(words.makeWish);
+    wait(2000, party);
+  }
+  function party() {
+    scene = "party"; document.body.classList.remove("night");
+    tween(s, "night", 0, 900); tween(s, "balloons", 1, 3600, "line", 200); confetti();
+    say(data.title, make("p", words.hiddenHint));
+    [0, 2, 3, 5].forEach((n, i) => tone(SCALE[n], i * .13, 1.5));
+    const b = button(words.cutCake, cutCake); $("acts").replaceChildren(b); main = cutCake; focus(b);
+    tell(`${data.title}. ${words.hiddenHint}`);
+  }
+  function cutCake() {
+    main = null; $("acts").replaceChildren(); puff(.4, .1); tone(SCALE[1], .6); tone(SCALE[4], 1.5, 1.6);
+    turn.v = 0; turn.home = Math.round(turn.yaw / TAU) * TAU - .1;
+    shoot("cut", 1300); tween(s, "fly", 1, 2000, "in"); tween(s, "dish", 1, 700, "spring", 500); tween(s, "cut", 1, 1900, "line", 700); tween(s, "note", 1, 1200, "out", 1900);
+    wait(2500, () => {
+      turn.home = null; say(data.secret, ...sign());
+      const again = button(words.playAgain, () => reset(false), "go quiet"), wishes = button(words.readWishes, () => {
+        say(words.wishesTitle, make("p", data.notes.join(" · ")), ...sign()); tell(`${words.wishesTitle}: ${data.notes.join(", ")}.`); wishes.remove(); focus(again);
+      });
+      $("acts").replaceChildren(wishes, again); focus(wishes); tell(`${data.secret} ${words.signature}`);
+    });
+  }
+
+/*@ hands.js @*/
+})();
+</script>
+</body>
+</html>

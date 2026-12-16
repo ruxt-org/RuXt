@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install packages
+        run: npm ci --omit=dev --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check dist/app.js
+          for f in lib/*.js scripts/*.cjs; do node --check "$f"; done
+      - name: Check Python syntax
+        run: python3 -m py_compile helper/*.py
+      - name: Check for known vulnerabilities
+        run: npm audit --omit=dev --audit-level=high

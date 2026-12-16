@@ -1,0 +1,13 @@
+node_modules/
+data/*
+!data/.gitkeep
+outputs/*
+!outputs/.gitkeep
+logs/*
+!logs/.gitkeep
+agents/*
+!agents/AGENT_RUNTIME_TEMPLATE.md
+.env
+.env.*
+.DS_Store
+*.log

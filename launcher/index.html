@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eaecf2"><title>RuXt Control Center</title>
+  <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png?v=mark">
+  <link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./center.css">
+</head><body>
+  <div id="window">
+    <header class="titlebar">
+      <img src="./icon-192.png" alt=""><div class="brand"><strong>RuXt</strong><small>Control Center</small></div>
+      <span class="connection-pill" id="badge">Checking connections…</span>
+      <button id="install" hidden>Install</button>
+    </header>
+    <nav aria-label="Workspace views" id="tabs"></nav>
+    <main><div class="heading"><h1 id="title">Overview</h1><button data-action="refresh">↻ Check connections</button></div><div id="view"></div></main>
+    <footer><span role="status" id="feedback">Checking this computer…</span></footer>
+  </div><script src="./catalog.js"></script><script src="./center.js"></script>
+</body></html>

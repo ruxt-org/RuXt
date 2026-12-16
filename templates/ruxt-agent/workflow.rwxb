@@ -1,0 +1,199 @@
+{
+  "format": "ruxt-workflow-bundle/v1",
+  "version": 1,
+  "agent": "replace-with-agent-slug",
+  "name": "Fixed product agent workflow",
+  "description": "A guided workflow for an agent that manages a developer-provided product inside a persistent chat project.",
+  "commonPrompt": "Use the named agent identity and relevant UAM context supplied by RuXt. Work only on the selected action. Preserve the current project copy. Keep the chat shell available while developer tools are open. Do not claim completion without checking the real result.",
+  "project": {
+    "sourceDirectory": "workspace/starter-project",
+    "copyOnNewChat": true,
+    "scope": "chat-project",
+    "preserveAcrossActions": true
+  },
+  "ui": {
+    "shell": "ui/index.html",
+    "windows": [
+      {
+        "id": "developer-tool",
+        "entry": "ui/windows/developer-tool.html",
+        "title": "Developer tool window",
+        "resizable": true,
+        "minimizable": true,
+        "dataHandoff": true
+      }
+    ],
+    "dataHandoff": {
+      "attachAction": "attach-context",
+      "format": "ruxt-tool-selection/v1"
+    }
+  },
+  "memory": {
+    "feedback": {
+      "afterAction": "verify",
+      "stars": {
+        "min": 1,
+        "max": 5
+      },
+      "optionalComment": true
+    },
+    "save": {
+      "verifiedMethods": true,
+      "userPreferences": true,
+      "correctionsAsCandidates": true,
+      "exclude": ["credentials", "secretFiles", "rawToolOutput", "temporaryPreviews"]
+    }
+  },
+  "resources": {
+    "scripts": [
+      {
+        "id": "run-task",
+        "path": "scripts/run-task.mjs",
+        "purpose": "Starter helper for deterministic package-owned work. Replace or extend it for the specialist."
+      },
+      {
+        "id": "attach-context",
+        "path": "scripts/attach-context.mjs",
+        "purpose": "Validate and format a selected tool record before it is returned to the current chat."
+      }
+    ],
+    "databases": []
+  },
+  "steps": [
+    {
+      "id": "start",
+      "label": "Start this project",
+      "when": "initial",
+      "kind": "guide",
+      "inputs": [
+        {
+          "id": "request",
+          "label": "What should the agent do?",
+          "type": "textarea",
+          "required": true
+        }
+      ],
+      "prompt": "Explain the agent's duties in plain language. Treat this chat as a new project and use the developer-provided product copied into the project workspace. Confirm the user's goal and prepare the next bounded action.",
+      "next": ["work"]
+    },
+    {
+      "id": "work",
+      "label": "Work on the project",
+      "when": "completed",
+      "kind": "task",
+      "inputs": [
+        {
+          "id": "request",
+          "label": "What should change or be done?",
+          "type": "textarea",
+          "required": true
+        }
+      ],
+      "resources": {
+        "scripts": ["run-task"]
+      },
+      "prompt": "Apply the user's request to the current project copy. Use the fixed product source as the starting point. Make only the necessary changes, preserve unrelated work, and return the actual result for verification.",
+      "verification": {
+        "type": "response"
+      },
+      "next": ["open-tool", "modify", "verify", "download"]
+    },
+    {
+      "id": "open-tool",
+      "label": "Open developer tool",
+      "when": "completed",
+      "kind": "guide",
+      "window": "developer-tool",
+      "prompt": "Open the developer-provided tool window over the persistent chat shell. Keep the current project and conversation available. Allow the user to inspect the result and select data to send back to the agent.",
+      "next": ["attach-context", "modify", "verify"]
+    },
+    {
+      "id": "attach-context",
+      "label": "Ask about selected tool data",
+      "when": "completed",
+      "kind": "task",
+      "window": "developer-tool",
+      "dataHandoff": {
+        "required": true,
+        "source": "developer-tool"
+      },
+      "inputs": [
+        {
+          "id": "question",
+          "label": "What should the agent explain or do with the selected data?",
+          "type": "textarea",
+          "required": true
+        }
+      ],
+      "resources": {
+        "scripts": ["attach-context"]
+      },
+      "prompt": "Use the structured tool selection attached to this chat. Answer the user's question in plain language, identify what the data proves, and offer only actions supported by the current project and tool result.",
+      "verification": {
+        "type": "response"
+      },
+      "next": ["open-tool", "modify", "verify"]
+    },
+    {
+      "id": "modify",
+      "label": "Modify the current result",
+      "when": "completed",
+      "kind": "task",
+      "inputs": [
+        {
+          "id": "changes",
+          "label": "What should change?",
+          "type": "textarea",
+          "required": true
+        }
+      ],
+      "resources": {
+        "scripts": ["run-task"]
+      },
+      "prompt": "Reopen the existing project result and apply only the requested change. Preserve unrelated work, verify the updated result, and keep the user in the same project.",
+      "verification": {
+        "type": "response"
+      },
+      "next": ["open-tool", "modify", "verify", "download"]
+    },
+    {
+      "id": "verify",
+      "label": "Verify the result",
+      "when": "completed",
+      "kind": "guide",
+      "prompt": "Inspect the actual project, tool state, or saved artifact against the user's request. Report what passed, what remains uncertain, and what next actions are available.",
+      "verification": {
+        "type": "response"
+      },
+      "next": ["feedback", "modify", "open-tool", "download"]
+    },
+    {
+      "id": "feedback",
+      "label": "Rate the result",
+      "when": "completed",
+      "kind": "guide",
+      "feedback": {
+        "stars": true,
+        "optionalComment": true,
+        "saveToUam": true
+      },
+      "prompt": "Invite the user to rate the verified result from one to five stars and optionally describe a correction. Store feedback against this task. Promote only reusable, evidence-backed lessons into the agent's private UAM file.",
+      "next": ["modify", "open-tool", "download"]
+    },
+    {
+      "id": "download",
+      "label": "Download project source",
+      "when": "completed",
+      "kind": "task",
+      "resources": {
+        "scripts": ["run-task"]
+      },
+      "prompt": "Package the verified current project source and setup instructions. Exclude UAM files, credentials, secret files, raw tool output, logs, caches, and dependency directories. Return the actual saved archive path.",
+      "verification": {
+        "type": "file",
+        "extensions": [".zip"]
+      },
+      "next": ["modify", "open-tool", "download"]
+    }
+  ]
+}

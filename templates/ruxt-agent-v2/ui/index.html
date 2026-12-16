@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RuXt agent</title>
+<link rel="stylesheet" href="v2-shell.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="mark" id="mark">✦</span>
+    <div class="who"><b id="agentName">Agent</b><small id="agentRole"></small></div>
+    <span class="grow"></span>
+    <button class="btn only-s" data-open>☰ Skills</button>
+    <button class="btn main" id="newChat">＋ New chat</button>
+    <div data-ruxt-controls></div>
+  </header>
+  <div class="layout">
+    <aside class="chats"><h3>My chats</h3><nav id="chatList"></nav></aside>
+    <main class="mid">
+      <div class="mid-h"><h2 id="title">New chat</h2><span id="stage"></span></div>
+      <div class="history" id="history" aria-live="polite"></div>
+      <div class="composer">
+        <div class="attach" id="attach"></div>
+        <div class="bar">
+          <button class="icon" id="clip" aria-label="Add files">📎</button>
+          <input id="msg" placeholder="Tell me what to do…" autocomplete="off" aria-label="Message">
+          <button class="send" id="send">Send</button>
+        </div>
+      </div>
+    </main>
+    <aside class="rail">
+      <section class="wcid">
+        <div class="wcid-head"><h3>What can I do</h3><span class="count" id="count"></span></div>
+        <div class="search"><input id="q" placeholder="Search skills…" autocomplete="off" aria-label="Search skills"><div class="drop" id="drop" hidden></div></div>
+        <div class="tiles" id="tiles"></div>
+        <button class="see-all" data-open id="seeAll">See all skills →</button>
+      </section>
+      <div class="spacer"></div>
+      <section class="memory"><h4>What I remember</h4><div id="memList"></div></section>
+      <section class="status" id="status"></section>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <section class="board" id="board" role="dialog" aria-label="All skills">
+      <div class="board-head"><h2>What can I do</h2><span class="count" id="boardCount"></span><button class="close" id="closeBoard" aria-label="Close">✕</button></div>
+      <div class="tools"><div class="search"><input id="boardQ" placeholder="Search…" autocomplete="off" aria-label="Search all skills"></div><div class="chips" id="chips"></div></div>
+      <div class="board-body" id="boardBody"></div>
+    </section>
+  </div>
+</div>
+<input type="file" id="fileIn" multiple hidden>
+<div class="toast" id="toast"></div>
+<script src="v2-shell.js"></script>
+</body>
+</html>

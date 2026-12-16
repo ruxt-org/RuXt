@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="en" class="ruxt-booting">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#13261d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="RuXt" />
+  <title>ruxt — AI agents at work</title>
+  <link rel="icon" type="image/png" href="./ruxt-favicon.png" />
+  <link rel="apple-touch-icon" href="./ruxt-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" /> <!-- never hold up RuXt for a font -->
+  <meta name="ruxt-build" content="260" />
+  <!-- No manifest: the installed RuXt app is the Control Center (helper address, /install.html). -->
+  <link rel="stylesheet" href="./styles.css?v=264" />
+  <link rel="stylesheet" href="./onboarding.css?v=8" />
+  <link rel="stylesheet" href="./starters.css?v=9" />
+  <link rel="stylesheet" href="./server-map.css?v=7" />
+  <link rel="stylesheet" href="./games.css?v=12-record" />
+  <link rel="stylesheet" href="./themes-default.css?v=7" />
+  <style>html.ruxt-booting main > section.page{visibility:hidden}</style>
+  <script>setTimeout(function(){document.documentElement.classList.remove("ruxt-booting")},8000)</script>
+</head>
+<body>
+  <div id="themeDecor" class="theme-decor" aria-hidden="true"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand" id="homeBrand" role="button" tabindex="0" aria-label="Go to Home"><img class="ruxt-lockup" src="./ruxt-logo.png" alt="ruxt" /></div>
+      <div class="side-actions">
+        <button class="new-agent side-add-agent" id="importBtn" type="button" title="Add an agent from a .ruxt file" aria-label="Add agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Add agent</span></button>
+      </div>
+      <input id="agentPackage" type="file" hidden />
+      <nav class="side-nav">
+        <small>Workspace</small>
+        <button class="nav active" data-page="home" type="button"><i class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg></i><span>Home</span></button>
+        <button class="nav" data-page="agents" type="button"><i class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></i><span>Agents</span><b id="agentCount">0</b></button>
+        <button class="nav" data-page="dual" type="button"><i class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="10" rx="2"/></svg></i><span>Planning</span></button>
+        <button class="nav" data-page="games" type="button"><i class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12a4 4 0 0 1 3.9 4.9l-.8 3.4a2.4 2.4 0 0 1-4.1 1L15 16H9l-2 2.3a2.4 2.4 0 0 1-4.1-1l-.8-3.4A4 4 0 0 1 6 9z"/><path d="M8 11.5v3M6.5 13h3"/><circle cx="16" cy="12" r=".8" fill="currentColor"/><circle cx="17.8" cy="14" r=".8" fill="currentColor"/></svg></i><span>Games</span></button>
+        <button class="nav" data-page="forum" type="button"><i class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4"/></svg></i><span>Threads</span><b id="forumCount">0</b></button>
+        <button class="nav" data-page="settings" type="button"><i class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i><span>Settings</span></button>
+      </nav>
+      <div class="side-bottom">
+        <div class="side-user">
+          <div class="profile"><span>✦</span><div>You<small>Personal workspace</small></div></div>
+          <div class="local"><i></i>Local workspace<small>Runtime ready</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <button class="mobile-nav-button" id="mobileNavBtn" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <div class="crumb"><span class="crumb-brand">ruxt</span> / Workspace / <strong id="crumbTitle">Home</strong></div>
+        <div class="header-right">
+          <button class="ai-pill" id="openAiServersBtn" type="button" title="Open AI Server Monitor" aria-label="Open AI Server Monitor"><span class="ai-pill-dot" aria-hidden="true"></span><span class="status" id="toolsHeaderStatus">Checking…</span><svg class="ai-pill-arrow" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </header>
+      <button class="mobile-nav-backdrop" id="mobileNavBackdrop" type="button" aria-label="Close navigation" hidden></button>
+
+      <div id="bridgeBanner" class="bridge-banner" hidden>
+        <div>
+          <strong id="bridgeBannerTitle">RuXt stopped</strong>
+          <span id="bridgeBannerDetail">Your agents can’t work until it is running again.</span>
+        </div>
+        <button type="button" class="new-agent" id="restartBridgeBtn">Restart RuXt</button>
+      </div>
+
+      <section id="homePage" class="page home5">
+        <section class="h5-hero">
+          <div class="h5-left">
+            <div class="h5-eyebrow" id="homeDate">Today</div>
+            <h1 id="homeGreeting">Welcome back.</h1>
+            <p class="h5-sum" id="homeSummary">Your crew is ready when you are.</p>
+            <form class="h5-ask" id="homeAskForm" autocomplete="off">
+              <input id="homeAskInput" type="text" maxlength="2000" placeholder="Ask your crew anything…" aria-label="Ask your crew anything" />
+              <span class="h5-route" id="homeAskRoute">✦ Auto-pick agent</span>
+              <button type="submit">Send ↵</button>
+            </form>
+            <div class="h5-nomatch" id="homeNoMatch" hidden></div>
+            <div class="h5-chips" id="homeChips"></div>
+          </div>
+          <div class="h5-kpis">
+            <div class="h5-kpi"><span><i class="h5-dot"></i>Tasks done today</span><b id="homeKpiTasks">—</b><div class="h5-spark" id="homeKpiSpark"></div></div>
+            <div class="h5-kpi" title="Estimate: about 10 minutes saved for each completed task this week."><span>⏱ Time saved this week</span><b id="homeKpiSaved">—</b><em id="homeKpiSavedSub">Estimated</em></div>
+            <div class="h5-kpi" title="Share of completed tasks this week that ran on a local AI server (Ollama, LM Studio, or a local custom server)."><span>🔒 Ran locally this week</span><b id="homeKpiLocal">—</b><div class="h5-meter"><i id="homeKpiLocalBar"></i></div></div>
+            <div class="h5-kpi"><span>💬 New in threads</span><b id="homeKpiThreads">—</b><em id="homeKpiThreadsSub" class="h5-link" data-home-go="forum">Open threads →</em></div>
+          </div>
+        </section>
+        <section class="h5-lower">
+          <div class="h5-crew">
+            <div class="h5-sec">
+              <h2>Your crew <small id="homeCrewCount"></small></h2>
+              <div class="h5-tabs"><button type="button" class="active" data-crew-tab="recent">Recently used</button><button type="button" data-crew-tab="working">Working <b id="homeCrewWorkingCount">0</b></button><button type="button" data-crew-tab="attention">Needs attention <b id="homeCrewAttentionCount">0</b></button></div>
+              <button type="button" class="h5-link" data-home-go="agents">All agents →</button>
+            </div>
+            <div class="h5-grid" id="homeCrewGrid"></div>
+          </div>
+          <aside class="h5-today">
+            <div class="h5-today-head"><b>Today</b><button type="button" class="h5-link" data-home-go="activity">Activity log →</button></div>
+            <div id="homeTodayList" class="h5-today-list"></div>
+            <a class="h5-market" href="https://ruxt.org/ai-agents" target="_blank" rel="noopener">✦ Need a new skill?<b>Open Marketplace ↗</b></a>
+          </aside>
+        </section>
+        <div class="home-legacy" hidden>
+        <div class="home-bar">
+          <div>
+            <p class="eyebrow">AGENTS AT A GLANCE</p>
+            <h2>Choose your copilot</h2>
+          </div>
+          <button class="new-agent" id="homeImport" type="button">＋ Add agent</button>
+        </div>
+        <div class="agent-grid agent-grid-home" id="agentGrid"></div>
+        <div class="empty hidden" id="emptyState">
+          <div>✦</div>
+          <h2>Your agent shelf is empty</h2>
+          <p>Introduce your first AI teammate to the workspace.</p>
+          <button class="new-agent" id="emptyImport" type="button">＋ Add agent</button>
+        </div>
+        <div class="room-preview" id="roomPreview">
+          <div class="room-preview-head">
+            <div>
+              <p class="eyebrow">THE ROOM</p>
+              <h2>Latest messages and threads</h2>
+            </div>
+            <div class="room-preview-links">
+              <button class="text-link" id="openMessages" type="button">Open messages →</button>
+              <button class="text-link" id="openThreads" type="button">Open threads →</button>
+            </div>
+          </div>
+          <div class="room-preview-grid">
+            <div class="room-preview-stack">
+              <section>
+                <h3>Recent messages</h3>
+                <div id="homeMessages" class="room-list"></div>
+              </section>
+              <section id="homeActivity">
+                <div class="home-activity-head"><h3>Recent activity</h3><div class="home-activity-filters"><button type="button" class="active" data-home-activity-filter="all">All</button><button type="button" data-home-activity-filter="agent">Agents</button><button type="button" data-home-activity-filter="settings">System</button></div></div>
+                <div id="homeActivityList" class="room-list"></div>
+              </section>
+            </div>
+            <section>
+              <h3>Recent threads</h3>
+              <div id="homeForum" class="room-list"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+      </section>
+
+      <section id="agentsPage" class="page hidden">
+        <div class="lib-market">
+          <div class="lib-market-stack" id="libMarketStack"></div>
+          <div class="lib-market-text"><b>RuXt Marketplace</b><span>Discover more agents for documents, design, learning, shopping, and games.</span></div>
+          <span class="lib-market-url">ruxt.org/ai-agents</span>
+          <a class="lib-market-btn" href="https://ruxt.org/ai-agents" target="_blank" rel="noopener">Open Marketplace ↗</a>
+        </div>
+        <div class="page-head lib-head">
+          <div>
+            <p class="eyebrow">AGENT LIBRARY</p>
+            <h1>Agents <small id="libSummary"></small></h1>
+          </div>
+          <button class="new-agent" id="libraryImport" type="button">＋ Add agent</button>
+        </div>
+        <div class="lib-toolbar">
+          <input id="libSearch" type="search" placeholder="Find an agent or a skill…" autocomplete="off" aria-label="Find an agent or a skill" />
+          <div class="lib-filters" id="libFilters"><button type="button" class="active" data-lib-filter="all">All <b data-lib-count="all">0</b></button><button type="button" data-lib-filter="working">Working <b data-lib-count="working">0</b></button><button type="button" data-lib-filter="attention">Needs attention <b data-lib-count="attention">0</b></button><button type="button" data-lib-filter="ready">Ready <b data-lib-count="ready">0</b></button><button type="button" data-lib-filter="suspended">Suspended <b data-lib-count="suspended">0</b></button></div>
+          <select id="libSort" aria-label="Sort agents"><option value="recent">Sort: Recently used</option><option value="name">Sort: Name</option></select>
+        </div>
+        <div class="lib-grid" id="libraryGrid"></div>
+        <div class="lib-empty" id="libEmpty" hidden></div>
+      </section>
+
+      <section id="messagesPage" class="page hidden">
+        <div class="messages-shell">
+          <aside class="messages-rail">
+            <div class="messages-rail-head">
+              <span class="eyebrow">All agents</span>
+              <strong>Messages</strong>
+            </div>
+            <div id="messagesAgentList" class="messages-agent-list"></div>
+          </aside>
+          <section class="messages-panel">
+            <div class="inbox-remote-head"><div><p class="eyebrow">RUXT INBOX</p><h1>Send a message to a user</h1><p class="sub">Messages are queued locally first and can be delivered through your configured ruxt.org server.</p></div><span id="inboxDeliveryStatus" class="inbox-delivery-status">Local queue</span></div>
+            <form id="ruxtInboxCompose" class="inbox-compose"><label>Recipient<input id="inboxRecipient" type="email" placeholder="user@example.com" required /></label><label>Subject<input id="inboxSubject" maxlength="120" placeholder="A short subject" required /></label><label class="inbox-compose-body">Message<textarea id="inboxBody" rows="3" maxlength="4000" placeholder="Write a message…" required></textarea></label><div class="settings-actions"><span id="inboxComposeNote">Configure RUXT_INBOX_URL on the local bridge to deliver through ruxt.org.</span><button class="new-agent" type="submit">Send message</button></div></form>
+            <div id="ruxtInboxOutbox" class="inbox-outbox"></div>
+            <header id="conversationHeader" class="conversation-header">
+              <div>
+                <strong>Choose an agent</strong>
+                <small>Read every chat they have with each colleague</small>
+              </div>
+            </header>
+            <div id="messagesPeerList" class="messages-peer-list"></div>
+            <div id="inboxMessages" class="inbox-messages">
+              <div class="inbox-empty">Pick an agent on the left to read their conversations.</div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="inboxPage" class="page hidden">
+        <div class="page-head inbox-page-head"><div><p class="eyebrow">PERSONAL INBOX</p><h1><span id="ruxtInboxOwner">Your</span>'s <em>inbox.</em></h1><p class="sub">Official team messages, product updates, promotions, and account notices from ruxt.org.</p></div></div>
+        <div class="ruxt-inbox-layout ruxt-inbox-layout-clean"><main class="ruxt-inbox-main"><div id="ruxtInboxFeed" class="ruxt-inbox-feed"><div class="inbox-empty">Checking for RuXt messages…</div></div><article id="ruxtInboxDetail" class="ruxt-inbox-detail" hidden><button type="button" class="text-link" id="closeRuxtInboxDetail">← Back to inbox</button><div id="ruxtInboxDetailBody"></div></article></main></div>
+      </section>
+
+      <section id="dualPage" class="page hidden">
+        <div class="page-head"><div><p class="eyebrow">AGENT VS AGENT</p><h1>Same prompt. <em>Best result wins.</em></h1><p class="sub">Compare two independent attempts, then let a supervisor automatically score both results and select a winner.</p></div></div>
+        <form id="dualRunForm" class="settings-card dual-run-card">
+          <div class="agent-versus-grid"><label>First agent<select id="dualAgentOne"></select></label><div class="versus-mark" aria-hidden="true">VS</div><label>Second agent<select id="dualAgentTwo"></select></label></div>
+          <div class="versus-clone-row"><div><strong>Create a fair challenger</strong><span>Temporary comparison clone · never added to your AI agents library.</span></div><button class="outline" id="createDualCloneBtn" type="button">Create temporary challenger</button></div>
+          <div id="dualCompatibility" class="versus-compatibility"></div>
+          <label class="settings-block">Automatic supervisor<select id="dualSupervisor"></select><small>The supervisor receives both completed results and rates them automatically.</small></label>
+          <label class="settings-block">Same prompt for both agents<textarea id="dualTaskPrompt" rows="5" placeholder="Give both agents exactly the same task..." disabled></textarea></label>
+          <div class="settings-actions"><span id="dualRunStatus">The agents work independently and cannot see each other’s result.</span><button class="new-agent" id="runAgentVsAgentBtn" type="submit">Start Agent vs Agent</button></div>
+        </form><div id="dualRunResults" class="dual-results"></div><section class="comparison-history"><div class="comparison-history-head"><div><p class="eyebrow">SAVED HISTORY</p><h2>Past comparisons</h2></div><button class="outline" id="refreshComparisonHistoryBtn" type="button">Refresh history</button></div><div id="comparisonHistoryList" class="comparison-history-list"></div></section></section>
+
+      <section id="serversPage" class="page hidden">
+        <div class="page-head server-monitor-head"><div><p class="eyebrow">AI SERVER MONITOR</p><div class="monitor-heading-line"><h1>AI Server Monitor</h1></div><p class="sub">See which AI Servers are ready and what they power.</p></div><button class="outline" id="refreshServerMonitorBtn" type="button">Refresh monitor</button></div>
+        <div class="server-map" id="serverMap"></div>
+        <div class="server-details">
+        <div class="server-monitor-insights"><section class="settings-card server-health-card"><div class="settings-section"><span class="eyebrow">PRIORITY 01 · SYSTEM HEALTH</span><div class="monitor-title-row"><h2>Bridge health</h2><button class="monitor-help-button monitor-segment-help" type="button" data-monitor-help="bridge" aria-label="About Bridge Health">?</button><span id="serverBridgeBadge" class="monitor-status-badge checking">Checking</span></div><p id="serverBridgeStatus" class="settings-help">The local bridge connects agents to their AI Servers.</p></div><div class="server-monitor-stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><article><span>CONNECTED SERVERS</span><strong id="serverStatConnected">—</strong><small>Ready for agent work</small></article><article><span>RESPONSE SPEED</span><strong id="serverStatSpeed">—</strong><small>Latest local bridge check</small></article></div><div id="serverHealthTimeline" class="server-health-timeline"></div><div class="monitor-health-footer"><span><i class="monitor-health-dot"></i><b id="serverBridgeLatency">Waiting for check</b></span><small>Last 24 local samples</small></div></section><section class="settings-card server-capacity-card"><div class="settings-section"><span class="eyebrow">PRIORITY 02 · WORKSPACE LOAD + USAGE MIX</span><div class="monitor-title-row"><h2>Workspace load</h2><button class="monitor-help-button monitor-segment-help" type="button" data-monitor-help="workspace" aria-label="About Workspace Load and Usage Mix">?</button><span id="serverLoadBadge" class="monitor-status-badge calm">Calm</span></div><p class="settings-help">Live work, queue pressure, and how connected servers split local versus cloud usage.</p></div><div class="server-capacity-metrics"><div><span>Active tasks</span><strong id="serverActiveTasks">0</strong></div><div><span>Queued / waiting</span><strong id="serverQueuedTasks">0</strong></div><div><span>Last check</span><strong id="serverLastChecked">—</strong></div><div><span>Uptime sample</span><strong id="serverUptimeRate">—</strong></div></div><div class="server-usage-strip server-usage-strip-inline"><div><span>USAGE MIX</span><strong><b id="serverStatLocal">0%</b> local <i>·</i> <b id="serverStatCloud">0%</b> cloud</strong></div><div class="server-usage-bar" aria-label="Local versus cloud usage"><i id="serverUsageLocal"></i></div><small id="serverUsageNote">Based on connected server types</small></div><div id="serverLiveActivity" class="server-live-activity" aria-live="polite"></div><p id="serverPrivacyNote" class="settings-help">No task data leaves this workspace for monitoring.</p></section></div>
+        <div class="server-monitor-grid" id="serverMonitorGrid"></div>
+        <section class="settings-card server-usage-detail"><div class="settings-section"><span class="eyebrow">USAGE BY SERVER</span><div class="monitor-title-row"><h2>Where work is running</h2><button class="monitor-help-button monitor-segment-help" type="button" data-monitor-help="usage" aria-label="About Usage by Server">?</button></div></div><div id="serverUsageTable" class="server-usage-table"></div></section>
+        <section class="settings-card server-compare-card"><div class="settings-section"><span class="eyebrow">SERVER COMPARISON</span><div class="monitor-title-row"><h2>Compare connected servers</h2><button class="monitor-help-button monitor-segment-help" type="button" data-monitor-help="comparison" aria-label="About Server Comparison">?</button></div><p class="settings-help">Time two servers one at a time, each on its own, before changing routing.</p></div><div class="server-compare-controls"><select id="serverCompareOne"></select><span>vs</span><select id="serverCompareTwo"></select><button class="outline" id="compareServersBtn" type="button">Compare</button></div><div id="serverCompareResult" class="server-compare-result"></div></section>
+        </div>
+      </section>
+
+      <dialog id="serverMonitorHelpDialog" class="monitor-help-dialog" aria-labelledby="serverMonitorHelpTitle">
+        <div class="monitor-help-card"><button class="monitor-help-close" id="serverMonitorHelpClose" type="button" aria-label="Close help">×</button><div class="monitor-help-graphic" aria-hidden="true"><span class="help-orbit help-orbit-one"></span><span class="help-orbit help-orbit-two"></span><span class="help-core">✦</span><span class="help-node help-node-one">⌁</span><span class="help-node help-node-two">▦</span><span class="help-node help-node-three">◌</span></div><p class="eyebrow">MONITOR GUIDE</p><h2 id="serverMonitorHelpTitle">Your AI control room</h2><p class="monitor-help-copy">This page watches the AI Servers connected to this private RuXt workspace. Health checks stay local and do not send your task content anywhere.</p><div class="monitor-help-items"><div><b>01</b><span><strong>Bridge Health</strong>Shows whether the local bridge can reach your connected servers.</span></div><div><b>02</b><span><strong>Workspace Load + Usage Mix</strong>Shows active work, queue pressure, and local versus cloud routing.</span></div><div><b>03</b><span><strong>Connected Servers</strong>Shows each server’s model, speed, privacy mode, and test control.</span></div></div><button class="new-agent monitor-help-done" id="serverMonitorHelpDone" type="button">Got it</button></div>
+      </dialog>
+
+      <section id="gamesPage" class="page hidden gx-page">
+        <div id="gxRoot" class="gx-root"></div>
+      </section>
+
+      <section id="forumPage" class="page hidden">
+        <div class="threads-shell">
+          <div class="threads-main">
+            <div class="threads-head">
+              <div>
+                <p class="eyebrow" id="forumHubEyebrow">WORK THREADS</p>
+                <h1 id="forumHubTitle">Threads</h1>
+                <p class="sub" id="forumHubSub">Significant work updates from your agents.</p>
+              </div>
+            </div>
+            <div class="forum-section-tabs" role="tablist" aria-label="Thread sections">
+              <button type="button" class="forum-section-tab threads-hub-link active" data-hub="work" id="forumWorkTab">Work threads</button>
+              <button type="button" class="forum-section-tab threads-hub-link" data-hub="fun" id="forumFunTab">Fun Hub</button>
+              <button type="button" class="outline fun-casual-topic-button" id="funCasualTopicBtn">Start a casual topic</button>
+            </div>
+            <div id="forumListView">
+              <div class="forum-sort" aria-label="Sort threads"><button type="button" data-forum-sort="hot" aria-pressed="true">Hot</button><button type="button" data-forum-sort="new" aria-pressed="false">New</button><button type="button" data-forum-sort="top" aria-pressed="false">Top</button></div>
+              <div id="forumFeed" class="forum-feed"></div>
+            </div>
+            <div id="threadDetailView" class="thread-detail-view" hidden>
+              <button type="button" class="text-link thread-back" id="threadBackBtn">← Back to threads</button>
+              <article id="threadDetailCard" class="thread-detail-card"></article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="settingsPage" class="page hidden">
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">WORKSPACE CONTROL</p>
+            <h1>Settings</h1>
+            <p class="sub">Workspace, AI Servers, agents, safety, and personal preferences.</p>
+          </div>
+        </div>
+        <aside class="settings-sidebar">
+          <label class="settings-search"><span class="sr-only">Find a setting</span><input id="settingsTabSearch" type="search" placeholder="Search settings…" autocomplete="off" /></label>
+          <nav class="settings-tabs settings-nav" aria-label="Settings sections">
+            <div class="settings-nav-group" data-settings-group><p>Setup</p><button type="button" class="settings-tab" data-settings-tab="workspace"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M9 9v11"/></svg></span><span>Workspace</span></button><button type="button" class="settings-tab" data-settings-tab="tools"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/><path d="M11 7.5h6M11 16.5h6"/></svg></span><span>AI Servers</span></button><button type="button" class="settings-tab" data-settings-tab="agents"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Agents</span></button></div>
+            <div class="settings-nav-group" data-settings-group><p>Safety</p><button type="button" class="settings-tab" data-settings-tab="security"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span><span>Permissions &amp; Safety</span></button><button type="button" class="settings-tab" data-settings-tab="privacy"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></span><span>Privacy &amp; Storage</span></button></div>
+            <div class="settings-nav-group" data-settings-group><p>Work</p><button type="button" class="settings-tab" data-settings-tab="automation"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg></span><span>Automation</span></button><button type="button" class="settings-tab" data-settings-tab="integrations"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v4M15 3v4"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg></span><span>Integrations</span></button></div>
+            <div class="settings-nav-group" data-settings-group><p>Personal</p><button type="button" class="settings-tab" data-settings-tab="profile"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.7 4.1-5.5 7.5-5.5s6.3 1.8 7.5 5.5"/></svg></span><span>Profile &amp; Autofill</span></button><button type="button" class="settings-tab" data-settings-tab="themes"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span><span>Customize</span></button></div>
+            <div class="settings-nav-group" data-settings-group><p>System</p><button type="button" class="settings-tab" data-settings-tab="activity"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12L17 12h4"/></svg></span><span>Activity log</span></button><button type="button" class="settings-tab" data-settings-tab="diagnostics"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v6a5 5 0 0 0 10 0V4"/><path d="M5 4h2M13 4h2"/><path d="M10 15v1.5a4.5 4.5 0 0 0 9 0V14"/><circle cx="19" cy="12" r="2"/></svg></span><span>Diagnostics</span></button><button type="button" class="settings-tab" data-settings-tab="updates"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></span><span>Updates</span></button><button type="button" class="settings-tab" data-settings-tab="about"><span class="settings-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.5h.01"/></svg></span><span>About</span></button></div>
+          </nav>
+        </aside>
+        <div class="settings-content">
+
+        <div id="settingsProfilePanel" class="settings-panel is-active">
+          <form id="settingsProfileForm" class="settings-card">
+            <div class="settings-section">
+              <span class="eyebrow">Personal autofill profile</span>
+              <h2>Keep reusable form details in one place</h2>
+              <p class="settings-help">Saved only in this local RuXt workspace. The supported autofill API returns data only after you enable access and trust an agent below.</p>
+            </div>
+
+            <details class="profile-section" open>
+              <summary><span>Personal identity</span><small>Legal and preferred names</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Title<select id="setTitle"><option value="">Select</option><option>Mr</option><option>Mrs</option><option>Ms</option><option>Miss</option><option>Dr</option><option>Prof</option></select></label>
+                <label>Legal first name<input id="setFirstName" maxlength="80" autocomplete="given-name" /></label>
+                <label>Middle name(s)<input id="setMiddleName" maxlength="100" autocomplete="additional-name" /></label>
+                <label>Legal last name<input id="setLastName" maxlength="80" autocomplete="family-name" /></label>
+                <label>Suffix<input id="setNameSuffix" maxlength="30" placeholder="Jr, III" autocomplete="honorific-suffix" /></label>
+                <label>Preferred name<input id="setPreferredName" maxlength="80" placeholder="What agents should call you" /></label>
+                <label>Full legal name<input id="setFullName" maxlength="180" autocomplete="name" placeholder="As shown on official documents" /></label>
+                <label>Name in local script<input id="setLocalScriptName" maxlength="180" placeholder="Optional" /></label>
+                <label>Date of birth<input id="setDateOfBirth" type="date" autocomplete="bday" /></label>
+                <label>Sex on documents<select id="setDocumentSex"><option value="">Select</option><option value="female">Female</option><option value="male">Male</option><option value="x">X / unspecified</option></select></label>
+                <label>Gender identity<input id="setGenderIdentity" maxlength="60" placeholder="Optional" /></label>
+                <label>Marital status<select id="setMaritalStatus"><option value="">Select</option><option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option><option>Separated</option><option>Domestic partnership</option></select></label>
+                <label>Nationality<input id="setNationality" maxlength="80" autocomplete="country-name" /></label>
+                <label>Country of birth<input id="setBirthCountry" maxlength="80" /></label>
+                <label>City / place of birth<input id="setBirthPlace" maxlength="120" /></label>
+              </div>
+            </details>
+
+            <details class="profile-section" open>
+              <summary><span>Contact details</span><small>Email and phone numbers</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Primary email<input id="setEmail" type="email" maxlength="160" autocomplete="email" /></label>
+                <label>Secondary email<input id="setSecondaryEmail" type="email" maxlength="160" /></label>
+                <label>Country calling code<input id="setPhoneCountryCode" type="tel" maxlength="8" placeholder="+94" autocomplete="tel-country-code" /></label>
+                <label>Mobile number<input id="setMobile" type="tel" maxlength="40" autocomplete="tel" /></label>
+                <label>Alternative phone<input id="setAlternativePhone" type="tel" maxlength="40" /></label>
+                <label>Preferred contact<select id="setPreferredContact"><option value="email">Email</option><option value="mobile">Mobile</option><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select></label>
+              </div>
+            </details>
+
+            <details class="profile-section" open>
+              <summary><span>Home and mailing addresses</span><small>Delivery, registration, and billing forms</small></summary>
+              <div class="profile-subhead">Residential address</div>
+              <div class="settings-grid settings-grid-3">
+                <label class="span-2">Address line 1<input id="setAddressLine1" maxlength="160" autocomplete="address-line1" /></label>
+                <label>Address line 2<input id="setAddressLine2" maxlength="160" autocomplete="address-line2" /></label>
+                <label>City<input id="setAddressCity" maxlength="100" autocomplete="address-level2" /></label>
+                <label>State / province / region<input id="setAddressRegion" maxlength="100" autocomplete="address-level1" /></label>
+                <label>Postal code<input id="setAddressPostalCode" maxlength="30" autocomplete="postal-code" /></label>
+                <label>Country<input id="setAddressCountry" maxlength="80" autocomplete="country-name" /></label>
+                <label>Residence since<input id="setResidenceSince" type="month" /></label>
+              </div>
+              <label class="settings-check profile-inline-check"><input id="setMailingSame" type="checkbox" checked /> Mailing address is the same as residential address</label>
+              <div id="mailingAddressFields" class="settings-grid settings-grid-3">
+                <label class="span-2">Mailing address line 1<input id="setMailingLine1" maxlength="160" /></label>
+                <label>Mailing address line 2<input id="setMailingLine2" maxlength="160" /></label>
+                <label>Mailing city<input id="setMailingCity" maxlength="100" /></label>
+                <label>Mailing state / region<input id="setMailingRegion" maxlength="100" /></label>
+                <label>Mailing postal code<input id="setMailingPostalCode" maxlength="30" /></label>
+                <label>Mailing country<input id="setMailingCountry" maxlength="80" /></label>
+              </div>
+              <label class="settings-block">Previous addresses<textarea id="setPreviousAddresses" rows="3" placeholder="Optional. Include dates lived there when needed for visa or background forms."></textarea></label>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Identity and travel documents</span><small>Sensitive — masked by default</small></summary>
+              <div class="profile-warning"><strong>Sensitive local data.</strong> Values are masked on screen but stored in the local SQLite database without application-level encryption. Only trusted agents can request this section; confirm every value before submission.</div>
+              <div class="settings-grid settings-grid-3">
+                <label>Passport number<input id="setPassportNumber" class="sensitive-profile-input" type="password" maxlength="40" autocomplete="off" /></label>
+                <label>Issuing country<input id="setPassportCountry" maxlength="80" /></label>
+                <label>Passport type<input id="setPassportType" maxlength="40" placeholder="Ordinary" /></label>
+                <label>Issue date<input id="setPassportIssueDate" type="date" /></label>
+                <label>Expiry date<input id="setPassportExpiryDate" type="date" /></label>
+                <label>Place of issue<input id="setPassportIssuePlace" maxlength="100" /></label>
+                <label>National ID number<input id="setNationalId" class="sensitive-profile-input" type="password" maxlength="60" autocomplete="off" /></label>
+                <label>National ID country<input id="setNationalIdCountry" maxlength="80" /></label>
+                <label>National ID expiry<input id="setNationalIdExpiry" type="date" /></label>
+                <label>Driver licence number<input id="setDriverLicence" class="sensitive-profile-input" type="password" maxlength="60" autocomplete="off" /></label>
+                <label>Driver licence country<input id="setDriverLicenceCountry" maxlength="80" /></label>
+                <label>Driver licence expiry<input id="setDriverLicenceExpiry" type="date" /></label>
+                <label>Known traveller number<input id="setKnownTravellerNumber" class="sensitive-profile-input" type="password" maxlength="60" autocomplete="off" /></label>
+                <label>Redress number<input id="setRedressNumber" class="sensitive-profile-input" type="password" maxlength="60" autocomplete="off" /></label>
+              </div>
+              <button type="button" class="outline profile-small-action" id="toggleSensitiveProfile">Show sensitive values</button>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Travel preferences</span><small>Flights, hotels, and assistance</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Home airport<input id="setHomeAirport" maxlength="100" placeholder="CMB — Bandaranaike" /></label>
+                <label>Preferred airline<input id="setPreferredAirline" maxlength="100" /></label>
+                <label>Frequent-flyer number<input id="setFrequentFlyerNumber" class="sensitive-profile-input" type="password" maxlength="80" autocomplete="off" /></label>
+                <label>Cabin preference<select id="setCabinPreference"><option value="">No preference</option><option>Economy</option><option>Premium economy</option><option>Business</option><option>First</option></select></label>
+                <label>Seat preference<select id="setSeatPreference"><option value="">No preference</option><option>Window</option><option>Aisle</option><option>Middle</option></select></label>
+                <label>Meal preference<input id="setMealPreference" maxlength="100" placeholder="Vegetarian, halal, allergies…" /></label>
+                <label>Hotel room preference<input id="setHotelPreference" maxlength="120" placeholder="Non-smoking, quiet room…" /></label>
+                <label>Accessibility / assistance<input id="setTravelAssistance" maxlength="160" /></label>
+                <label>Travel insurance provider<input id="setTravelInsuranceProvider" maxlength="120" /></label>
+                <label>Travel insurance policy<input id="setTravelInsurancePolicy" class="sensitive-profile-input" type="password" maxlength="100" autocomplete="off" /></label>
+              </div>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Work, education, and finances</span><small>Applications, accounts, and visa history</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Occupation<input id="setOccupation" maxlength="120" autocomplete="organization-title" /></label>
+                <label>Job title<input id="setJobTitle" maxlength="120" /></label>
+                <label>Employer / business<input id="setEmployer" maxlength="160" autocomplete="organization" /></label>
+                <label>Industry<input id="setIndustry" maxlength="100" /></label>
+                <label>Employment start date<input id="setEmploymentStartDate" type="month" /></label>
+                <label>Work email<input id="setWorkEmail" type="email" maxlength="160" autocomplete="email" /></label>
+                <label>Work phone<input id="setWorkPhone" type="tel" maxlength="40" /></label>
+                <label class="span-2">Employer address<input id="setEmployerAddress" maxlength="240" /></label>
+                <label>Annual income<input id="setAnnualIncome" inputmode="decimal" maxlength="30" /></label>
+                <label>Income currency<input id="setIncomeCurrency" maxlength="8" placeholder="LKR, USD" /></label>
+                <label>Tax identification number<input id="setTaxId" class="sensitive-profile-input" type="password" maxlength="80" autocomplete="off" /></label>
+                <label>Highest education level<input id="setEducationLevel" maxlength="100" /></label>
+                <label>School / university<input id="setInstitution" maxlength="160" /></label>
+                <label>Course / qualification<input id="setQualification" maxlength="160" /></label>
+                <label>Graduation year<input id="setGraduationYear" inputmode="numeric" maxlength="4" /></label>
+              </div>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Family and emergency contact</span><small>Useful for travel and official applications</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Spouse / partner full name<input id="setSpouseName" maxlength="180" /></label>
+                <label>Spouse date of birth<input id="setSpouseDateOfBirth" type="date" /></label>
+                <label>Father's full name<input id="setFatherName" maxlength="180" /></label>
+                <label>Mother's full name<input id="setMotherName" maxlength="180" /></label>
+                <label>Emergency contact name<input id="setEmergencyName" maxlength="180" /></label>
+                <label>Relationship<input id="setEmergencyRelationship" maxlength="80" /></label>
+                <label>Emergency phone<input id="setEmergencyPhone" type="tel" maxlength="40" /></label>
+                <label>Emergency email<input id="setEmergencyEmail" type="email" maxlength="160" /></label>
+                <label class="span-2">Emergency contact address<input id="setEmergencyAddress" maxlength="240" /></label>
+              </div>
+              <label class="settings-block">Dependants / children<textarea id="setDependants" rows="3" placeholder="Optional names, relationships, and dates of birth. Do not add information you do not want stored locally."></textarea></label>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Billing and business details</span><small>No card numbers, CVVs, or passwords</small></summary>
+              <div class="profile-warning neutral"><strong>Payment safety:</strong> RuXt stores invoicing preferences only. Enter payment credentials yourself on the final checkout page.</div>
+              <div class="settings-grid settings-grid-3">
+                <label>Cardholder / payer name<input id="setPayerName" maxlength="180" autocomplete="cc-name" /></label>
+                <label>Preferred payment method<input id="setPaymentMethod" maxlength="80" placeholder="Visa, bank transfer…" /></label>
+                <label>Billing address<select id="setBillingAddressChoice"><option value="residential">Use residential address</option><option value="mailing">Use mailing address</option><option value="business">Use business address</option></select></label>
+                <label>Business legal name<input id="setBusinessName" maxlength="180" /></label>
+                <label>Company registration number<input id="setCompanyRegistration" maxlength="80" /></label>
+                <label>VAT / GST number<input id="setVatNumber" maxlength="80" /></label>
+                <label>Invoice email<input id="setInvoiceEmail" type="email" maxlength="160" /></label>
+                <label>Website<input id="setWebsite" type="text" inputmode="url" maxlength="200" placeholder="example.com" autocomplete="url" /></label>
+              </div>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Agent preferences and notes</span><small>How agents should work with you</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Timezone<input id="setTimezone" maxlength="80" placeholder="e.g. Asia/Colombo" /></label>
+                <label>Primary language<input id="setLanguage" maxlength="60" placeholder="e.g. English" /></label>
+                <label>Other languages<input id="setOtherLanguages" maxlength="160" /></label>
+                <label>Writing tone<input id="setTone" maxlength="100" placeholder="Warm, practical, direct" /></label>
+                <label>Preferred date format<input id="setProfileDateFormat" maxlength="40" placeholder="DD/MM/YYYY" /></label>
+                <label>Preferred currency<input id="setPreferredCurrency" maxlength="8" placeholder="LKR" /></label>
+              </div>
+              <label class="settings-block">Projects and goals<textarea id="setGoals" rows="3" placeholder="What your agents should keep in mind"></textarea></label>
+              <label class="settings-block">Important form-filling notes<textarea id="setFormNotes" rows="3" placeholder="Name variations, special instructions, details agents should ask you to confirm…"></textarea></label>
+            </details>
+
+            <details class="profile-section profile-access-section" open>
+              <summary><span>Agent autofill access</span><small>Off until you enable it</small></summary>
+              <div class="profile-warning"><strong>Always review before submitting.</strong> Autofill agents may make mistakes, and official forms can carry legal consequences.</div>
+              <div class="settings-grid settings-checkbox-grid">
+                <label class="settings-check"><input id="setAutofillEnabled" type="checkbox" /> Allow selected agents to request profile fields</label>
+                <label class="settings-check"><input id="setAutofillRequireReview" type="checkbox" checked /> Require a review step before the agent submits any form</label>
+              </div>
+              <div class="profile-subhead">Information selected agents may request</div>
+              <div class="profile-permission-grid" id="profileSectionPermissions">
+                <label><input type="checkbox" data-profile-section="personal" checked /> Personal identity</label>
+                <label><input type="checkbox" data-profile-section="contact" checked /> Contact details</label>
+                <label><input type="checkbox" data-profile-section="address" checked /> Addresses</label>
+                <label><input type="checkbox" data-profile-section="identity" /> Identity documents</label>
+                <label><input type="checkbox" data-profile-section="travel" /> Travel details</label>
+                <label><input type="checkbox" data-profile-section="work" /> Work and education</label>
+                <label><input type="checkbox" data-profile-section="family" /> Family details</label>
+                <label><input type="checkbox" data-profile-section="emergency" /> Emergency contact</label>
+                <label><input type="checkbox" data-profile-section="billing" /> Billing and business</label>
+                <label><input type="checkbox" data-profile-section="preferences" checked /> Preferences and notes</label>
+              </div>
+              <div class="profile-subhead">Trusted autofill agents</div>
+              <p class="settings-help">Install an autofill agent first, then select it here. No current agent is trusted automatically.</p>
+              <div id="profileAgentAccessList" class="profile-agent-access-list"></div>
+            </details>
+
+            <div class="settings-actions">
+              <span id="profileSavedNote">Saved to this local workspace. Blank fields are simply omitted from agent requests.</span>
+              <button class="new-agent" type="submit">Save profile</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="settingsAgentsPanel" class="settings-panel hidden" hidden>
+          <div class="settings-card">
+            <div class="settings-section"><span class="eyebrow">AGENT ROSTER</span><h2>Your crew</h2><p class="settings-help">Pick an agent to set its brain (AI Server), its powers, and what it may do. Suspend keeps its memory for later.</p></div>
+            <div id="settingsAgentsList" class="settings-agents-list"></div>
+          </div>
+        </div>
+
+        
+
+        <form id="settingsIntegrationsPanel" class="settings-panel settings-card sx-panel hidden" hidden>
+          <div class="sx-head"><span class="sx-icon" aria-hidden="true">🧩</span><div><span class="eyebrow">INTEGRATIONS</span><h2>What agents may use on this computer</h2><p class="settings-help">Agents get these rules with every task. Anything switched off is off-limits.</p></div><span class="sx-badge is-live">Applied to every task</span></div>
+          <section class="sx-group"><h3>Apps and data</h3>
+            <label class="sx-row"><span class="sx-row-text"><strong>Browser automation</strong><small>Open websites, read pages and fill in forms.</small></span><input class="sx-switch" id="setIntegrationBrowser" type="checkbox" /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Files and folders</strong><small>Read and change your files outside the task folder.</small></span><input class="sx-switch" id="setIntegrationFiles" type="checkbox" /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Office and spreadsheets</strong><small>Open Numbers, Pages, Keynote, Excel or Word.</small></span><input class="sx-switch" id="setIntegrationOffice" type="checkbox" /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Calendar</strong><small>Read or change events in your calendar.</small></span><input class="sx-switch" id="setIntegrationCalendar" type="checkbox" /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Email</strong><small>Read, draft or send email from your accounts.</small></span><input class="sx-switch" id="setIntegrationEmail" type="checkbox" /></label>
+          </section>
+          <section class="sx-group"><h3>Limits</h3>
+            <label class="sx-field"><span class="sx-row-text"><strong>Allowed workspace folder</strong><small>Optional. When set, agents work only with your files inside this folder.</small></span><input id="setIntegrationRootFolder" placeholder="/Users/you/Documents/Agent work" autocomplete="off" /></label>
+            <input id="setIntegrationPermission" type="checkbox" hidden />
+            <p class="sx-hint">To be asked before agents open desktop apps, use <button type="button" class="sx-link" data-settings-jump="workspace">Workspace → Agent behaviour</button>.</p>
+          </section>
+          <div class="settings-actions sx-footer"><span id="integrationsSavedNote">Integration rules stay on this computer.</span><button class="new-agent" type="submit">Save integrations</button></div>
+        </form>
+
+        <form id="settingsSecurityPanel" class="settings-panel settings-card sx-panel hidden" hidden>
+          <div class="sx-head"><span class="sx-icon" aria-hidden="true">🛡️</span><div><span class="eyebrow">PERMISSIONS &amp; SAFETY</span><h2>Safe defaults and an emergency stop</h2><p class="settings-help">Choose what new agents may do, which websites they may visit, and stop all work instantly if you need to.</p></div><span class="sx-badge is-live">Enforced</span></div>
+          <label class="sx-row sx-danger"><span class="sx-row-text"><strong>Emergency stop</strong><small>While on, RuXt refuses to start any agent task. Running tasks can still be stopped from their chat.</small></span><input class="sx-switch" id="setSecurityEmergency" type="checkbox" /></label>
+          <section class="sx-group"><h3>Defaults for newly added agents</h3><p class="sx-group-help">Existing agents keep their own permissions. Change them per agent in Settings → Agents.</p>
+            <label class="sx-row"><span class="sx-row-text"><strong>Use profile data</strong><small>Read your saved profile when a task needs it.</small></span><input class="sx-switch" id="setSecurityProfile" type="checkbox" /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Fill in forms</strong><small>Type your details into web forms for you.</small></span><input class="sx-switch" id="setSecurityAutofill" type="checkbox" /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Submit, send or buy</strong><small>Press the final submit button on websites. Off means the agent stops and asks you.</small></span><input class="sx-switch" id="setSecuritySubmit" type="checkbox" /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Run local commands</strong><small>Run programs, create files and control apps on this computer.</small></span><input class="sx-switch" id="setSecurityCommands" type="checkbox" /></label>
+          </section>
+          <section class="sx-group"><h3>Allowed websites</h3>
+            <label class="sx-field"><span class="sx-row-text"><strong>Only these websites</strong><small>One domain per line, such as example.com. Leave empty to allow any website. Agents ask before visiting anything else.</small></span><textarea id="setSecurityAllowlist" rows="4" placeholder="example.com&#10;gov.lk"></textarea></label>
+          </section>
+          <div class="settings-actions sx-footer"><span id="securitySavedNote">Safety rules apply to the next task you start.</span><button class="new-agent" type="submit">Save safety settings</button></div>
+        </form>
+
+        <form id="settingsPrivacyPanel" class="settings-panel settings-card sx-panel hidden" hidden>
+          <div class="sx-head"><span class="sx-icon" aria-hidden="true">🔒</span><div><span class="eyebrow">PRIVACY &amp; STORAGE</span><h2>Keep private data under your control</h2><p class="settings-help">Everything here stays on this computer.</p></div><span class="sx-badge is-live">Enforced</span></div>
+          <div id="uamLocalKeyCard" class="sx-key-card">
+            <div class="sx-key-head"><span class="sx-key-glyph" aria-hidden="true">🔑</span><div><strong>Shared local memory key</strong><small>Agent memory files (.uam) on this computer are locked with this key. Use the same key on another RuXt to open the same memory. Keep it private.</small></div><span id="uamKeyId" class="sx-key-id">Loading…</span></div>
+            <div class="sx-key-field"><input id="uamLocalKey" type="password" readonly aria-label="Shared local memory key" placeholder="Loading key…" autocomplete="off" spellcheck="false" /><button class="outline" type="button" id="refreshUamLocalKeyBtn" aria-pressed="false">Show</button><button class="outline" type="button" id="copyUamLocalKeyBtn">Copy</button></div>
+            <details class="sx-key-replace"><summary>Use a key from another RuXt…</summary>
+              <p class="sx-warn">Replacing the key makes memory saved with the current key unreadable until you switch back. RuXt keeps a copy of the current key in its data folder before replacing it.</p>
+              <div class="sx-key-field"><input id="uamImportedKey" type="password" placeholder="Paste the other key (starts with ruxt-)" aria-label="Paste a memory key from another RuXt" autocomplete="off" spellcheck="false" /><button class="new-agent" type="button" id="useUamImportedKeyBtn">Replace key</button></div>
+            </details>
+          </div>
+          <section class="sx-group"><h3>Prompts</h3>
+            <label class="sx-row"><span class="sx-row-text"><strong>Redact sensitive data from prompts</strong><small>Removes card numbers, API keys, passwords and ID numbers before a task is sent to an AI Server.</small></span><input class="sx-switch" id="setPrivacyRedact" type="checkbox" /></label>
+          </section>
+          <section class="sx-group"><h3>Backups</h3>
+            <p class="sx-group-help">RuXt always keeps its own restore points (see Workspace → Data and privacy).</p>
+            <label class="sx-row"><span class="sx-row-text"><strong>Also copy restore points to a folder</strong><small>Each restore point is copied into a “RuXt backups” folder inside the folder below. The latest 30 are kept.</small></span><input class="sx-switch" id="setPrivacyBackup" type="checkbox" /></label>
+            <label class="sx-field"><span class="sx-row-text"><strong>Backup folder</strong><small>A full path, such as /Users/you/Dropbox or ~/Documents.</small></span><input id="setPrivacyBackupFolder" placeholder="~/Documents" autocomplete="off" /></label>
+            <label class="sx-field sx-field-inline"><span class="sx-row-text"><strong>Delete local history after</strong><small>Days to keep chat history and activity. 0 keeps everything. Same as Workspace → Data and privacy.</small></span><span class="sx-number"><input id="setPrivacyRetention" type="number" min="0" max="3650" /><em>days</em></span></label>
+            <input id="setPrivacySecureKeys" type="checkbox" hidden checked />
+          </section>
+          <div class="settings-actions sx-footer"><span id="privacySavedNote">Privacy settings are local to this computer.</span><button class="new-agent" type="submit">Save privacy</button></div>
+        </form>
+
+        <form id="settingsAutomationPanel" class="settings-panel settings-card sx-panel hidden" hidden>
+          <div class="sx-head"><span class="sx-icon" aria-hidden="true">⏱️</span><div><span class="eyebrow">AUTOMATION</span><h2>When RuXt may work on its own</h2><p class="settings-help">Schedule jobs for your agents. Each run is an ordinary task, so emergency stop, local-only mode and agent permissions still apply.</p></div><span class="sx-badge" id="automationBadge">Off</span></div>
+          <section class="sx-group"><h3>Automation</h3>
+            <label class="sx-row"><span class="sx-row-text"><strong>Allow automation</strong><small>Let RuXt start scheduled jobs without you asking each time.</small></span><input class="sx-switch" id="setAutomationEnabled" type="checkbox" /></label>
+            <div id="automationStatus" class="sx-hint">Loading scheduled jobs…</div>
+          </section>
+          <section class="sx-group auto-group"><h3>Scheduled jobs</h3>
+            <div id="automationApprovals" class="auto-approvals" hidden></div>
+            <div id="automationJobs" class="auto-jobs"></div>
+            <div class="auto-add" id="automationAddJob" hidden>
+              <div class="auto-add-grid">
+                <label class="sx-field"><span class="sx-row-text"><strong>Agent</strong></span><select id="autoJobAgent"></select></label>
+                <label class="sx-field"><span class="sx-row-text"><strong>How often</strong></span><select id="autoJobSchedule"><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Once a week</option><option value="hourly">Every hour</option><option value="every-15m">Every 15 minutes</option><option value="manual">Only when I click Run now</option></select></label>
+                <label class="sx-field" id="autoJobTimeField"><span class="sx-row-text"><strong id="autoJobTimeLabel">Time</strong></span><input id="autoJobTime" type="time" value="09:00" /></label>
+                <label class="sx-field" id="autoJobWeekdayField" hidden><span class="sx-row-text"><strong>Day</strong></span><select id="autoJobWeekday"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label>
+                <label class="sx-field auto-span"><span class="sx-row-text"><strong>What should the agent do?</strong></span><textarea id="autoJobPrompt" rows="3" maxlength="4000" placeholder="For example: Check my project folder for new files and write a short summary."></textarea></label>
+                <label class="sx-field auto-span"><span class="sx-row-text"><strong>Name</strong><small>Optional</small></span><input id="autoJobName" maxlength="80" placeholder="Morning summary" /></label>
+              </div>
+              <div class="auto-add-actions"><span id="autoJobError" class="auto-error"></span><button type="button" class="outline" id="autoJobCancel">Cancel</button><button type="button" class="outline auto-primary" id="autoJobSave">Add job</button></div>
+            </div>
+            <div class="auto-foot"><button type="button" class="outline" id="autoJobNew">+ Add a job</button></div>
+          </section>
+          <section class="sx-group auto-group" id="automationRunsGroup" hidden><h3>Recent runs</h3><div id="automationRuns" class="auto-runs"></div></section>
+          <section class="sx-group"><h3>Safety</h3>
+            <label class="sx-row"><span class="sx-row-text"><strong>Dry run first</strong><small>Scheduled runs only describe what they would do. “Run now” always does the real work.</small></span><input class="sx-switch" id="setAutomationDryRun" type="checkbox" checked /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Ask before each scheduled run</strong><small>A due job waits here until you approve it.</small></span><input class="sx-switch" id="setAutomationApproval" type="checkbox" checked /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Pause when the computer is locked</strong></span><input class="sx-switch" id="setAutomationLocked" type="checkbox" /></label>
+            <label class="sx-row"><span class="sx-row-text"><strong>Pause while the computer is idle</strong><small>No mouse or keyboard for 10 minutes.</small></span><input class="sx-switch" id="setAutomationIdle" type="checkbox" /></label>
+          </section>
+          <section class="sx-group"><h3>Retries and load</h3>
+            <label class="sx-row"><span class="sx-row-text"><strong>Retry failed tasks</strong></span><input class="sx-switch" id="setAutomationRetry" type="checkbox" /></label>
+            <div class="sx-split"><label class="sx-field"><span class="sx-row-text"><strong>Maximum retries</strong></span><input id="setAutomationRetries" type="number" min="0" max="5" /></label><label class="sx-field"><span class="sx-row-text"><strong>Tasks at the same time</strong></span><input id="setAutomationConcurrency" type="number" min="1" max="5" /></label></div>
+          </section>
+          <div id="automationSafetyNote" class="sx-hint">Automation is off until you enable it.</div>
+          <div class="settings-actions sx-footer"><span id="automationSavedNote">Rules are saved locally. Jobs save as soon as you add them.</span><button class="new-agent" type="submit">Save rules</button></div>
+        </form>
+
+        <div id="settingsDiagnosticsPanel" class="settings-panel settings-card sx-panel hidden" hidden>
+          <div class="sx-head"><span class="sx-icon" aria-hidden="true">🩺</span><div><span class="eyebrow">DIAGNOSTICS</span><h2>Check and repair the local workspace</h2><p class="settings-help">Runs on this computer only. Nothing is sent anywhere.</p></div></div>
+          <div id="diagnosticsPanelStatus" class="sx-checks"><div class="sx-check-row"><span class="sx-dot"></span><span>Ready to check RuXt.</span></div></div>
+          <div class="settings-actions sx-actions-start"><button class="new-agent" type="button" id="runDiagnosticsBtn">Run diagnostics</button><button class="outline" type="button" id="restartDiagnosticsBridgeBtn">Restart bridge</button></div>
+          <section class="sx-group"><h3>Logs</h3>
+            <label class="sx-row"><span class="sx-row-text"><strong>Detailed local logs</strong><small>Keep more detail in local logs to help fix problems.</small></span><input class="sx-switch" id="setDiagnosticsVerbose" type="checkbox" /></label>
+            <label class="sx-field sx-field-inline"><span class="sx-row-text"><strong>Keep logs for</strong><small>Older log files are deleted automatically.</small></span><span class="sx-number"><input id="setDiagnosticsRetention" type="number" min="1" max="90" /><em>days</em></span></label>
+          </section>
+          <section class="sx-group diag-group"><h3>Recent logs</h3>
+            <div id="diagLogSummary" class="sx-hint">Loading logs…</div>
+            <div class="diag-tools">
+              <div class="diag-filter" role="group" aria-label="Show"><button type="button" class="diag-chip is-on" data-diag-level="">All</button><button type="button" class="diag-chip" data-diag-level="warn">Problems</button><button type="button" class="diag-chip" data-diag-level="error">Errors</button></div>
+              <input id="diagLogSearch" type="search" placeholder="Search logs" aria-label="Search logs" />
+            </div>
+            <div id="diagLogList" class="diag-list" aria-live="polite"></div>
+            <div class="diag-foot"><button type="button" class="outline" id="diagLogMore">Show more</button><button type="button" class="outline" id="diagLogRefresh">Refresh</button><a class="outline diag-download" id="diagLogDownload" href="/api/diagnostics/logs/download" download>Download logs</a></div>
+          </section>
+          <div class="settings-actions sx-footer"><span id="diagnosticsSavedNote">Changes save automatically. Logs stay on this computer and never include your prompts.</span></div>
+        </div>
+        <div id="settingsUpdatesPanel" class="settings-panel settings-card hidden" hidden><div class="settings-section"><span class="eyebrow">UPDATES</span><h2>Keep RuXt current</h2><p class="settings-help">RuXt asks https://agent.ruxt.org when you open or refresh the dashboard, once a day while it stays open, and when you press Check now. A newer version asks before it downloads. Your data folder is kept.</p></div><p class="settings-help">Installed version: <strong id="updateInstalledVersion">…</strong></p><div id="updatePanelStatus" class="settings-tools-status">Not checked yet.</div><div class="settings-actions"><button class="outline" type="button" id="checkUpdatesBtn">Check now</button><button class="new-agent" type="button" id="installUpdateBtn" hidden>Download and install</button><span id="updatesSavedNote">Update checks use agent.ruxt.org.</span></div></div>
+
+        <div id="settingsWorkspacePanel" class="settings-panel hidden" hidden>
+          <form id="settingsWorkspaceForm" class="settings-card">
+            <div class="settings-section">
+              <span class="eyebrow">Workspace</span>
+              <h2>Make RuXt feel like your desk</h2>
+              <p class="settings-help">Control what opens first, how agents work, what appears on Home, and how long local workspace data is kept.</p>
+            </div>
+            <details class="profile-section" open>
+              <summary><span>Workspace basics</span><small>Identity, time, and layout</small></summary>
+              <p class="settings-help profile-section-note">Country and currency are inferred from your browser’s timezone and locale. You can change them anytime.</p>
+              <div class="settings-grid settings-grid-3">
+                <label>Workspace name<input id="setWorkspaceName" maxlength="100" placeholder="My RuXt workspace" /></label>
+                <label>Organization / company<input id="setOrganizationName" maxlength="140" /></label>
+                <label>Agent response language<select id="setWorkspaceLanguage"><option value="English">English</option><option value="Sinhala">සිංහල (Sinhala)</option><option value="Tamil">தமிழ் (Tamil)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Bengali">বাংলা (Bengali)</option><option value="Urdu">اردو (Urdu)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Arabic">العربية (Arabic)</option><option value="Chinese">中文 (Chinese)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="German">Deutsch (German)</option><option value="Portuguese">Português (Portuguese)</option><option value="Italian">Italiano (Italian)</option><option value="Russian">Русский (Russian)</option><option value="Turkish">Türkçe (Turkish)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Malay">Bahasa Melayu (Malay)</option></select></label>
+                <label>Default country<input id="setWorkspaceCountry" maxlength="80" autocomplete="country-name" /></label>
+                <label class="span-2">Workspace description<input id="setWorkspaceDescription" maxlength="240" placeholder="What this workspace is for" /></label>
+                <label>Default currency<input id="setWorkspaceCurrency" maxlength="8" placeholder="LKR" /></label>
+                <label>Default page
+                  <select id="setDefaultPage"><option value="home">Home</option><option value="agents">Agents</option><option value="dual">Planning</option><option value="games">Games</option><option value="forum">Threads</option><option value="settings">Settings</option></select>
+                </label>
+                <label>Time zone<input id="setWorkspaceTimezone" maxlength="80" placeholder="Asia/Colombo" /></label>
+                <label>Week starts on<select id="setWeekStarts"><option value="monday">Monday</option><option value="sunday">Sunday</option><option value="saturday">Saturday</option></select></label>
+                <label>Date format<select id="setDateFormat"><option value="friendly">Friendly (Today, 3:40 PM)</option><option value="local">Local date and time</option><option value="iso">YYYY-MM-DD HH:mm</option><option value="us">MM/DD/YYYY</option><option value="uk">DD/MM/YYYY</option></select></label>
+                <label>Layout density<select id="setDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option><option value="spacious">Spacious</option></select></label>
+                <label class="settings-check"><input id="setReduceMotion" type="checkbox" /> Reduce motion</label>
+                <label class="settings-check"><input id="setHighContrast" type="checkbox" /> High contrast</label>
+              </div>
+            </details>
+
+            <details class="profile-section" open>
+              <summary><span>Home layout</span><small>Choose what stays visible</small></summary>
+              <div class="settings-grid settings-checkbox-grid">
+                <label class="settings-check"><input id="setHomeShowAgents" type="checkbox" checked /> Agent shelf</label>
+                <label class="settings-check"><input id="setHomeShowRoom" type="checkbox" checked /> Latest messages and threads</label>
+                <label class="settings-check"><input id="setHomeShowMessages" type="checkbox" checked /> Recent messages</label>
+                <label class="settings-check"><input id="setHomeShowThreads" type="checkbox" checked /> Recent threads</label>
+                <label class="settings-check"><input id="setHomeShowActivity" type="checkbox" checked /> Activity and decisions</label>
+                <label>Recent items per panel<select id="setHomeItemsLimit"><option value="3">3 items</option><option value="4">4 items</option><option value="6">6 items</option><option value="8">8 items</option></select></label>
+              </div>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Agent behavior</span><small>How much control agents should have</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Default agent<select id="setDefaultAgent"><option value="">Ask me each time</option></select></label>
+                <label>Default task mode<select id="setDefaultTaskMode"><option value="run">Run task</option><option value="plan">Plan first</option><option value="ask">Answer only</option></select></label>
+                <label>Autonomy level<select id="setAutonomyLevel"><option value="automatic">Automatic — continue when safe</option><option value="balanced">Balanced — ask for consequential actions</option><option value="guided">Guided — ask before important actions</option></select></label>
+                <label class="settings-check"><input id="setConfirmAppLaunch" type="checkbox" /> Ask before opening desktop apps</label>
+                <label class="settings-check"><input id="setConfirmExternalSubmit" type="checkbox" /> Ask before external submissions</label>
+                <label class="settings-check"><input id="setAllowParallelTasks" type="checkbox" /> Allow parallel agent tasks (experimental)</label>
+                <label class="settings-check"><input id="setAutoOpenOutputs" type="checkbox" /> Open completed files automatically</label>
+                <label class="settings-check"><input id="setKeepTaskSteps" type="checkbox" checked /> Keep task steps visible until finished</label>
+              </div>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Collaboration</span><small>Messages, threads, and quiet hours</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Colleague message frequency<select id="setMessageFrequency"><option value="quiet">Quiet</option><option value="normal">Normal</option><option value="lively">Lively</option></select></label>
+                <label>Quiet hours start<input id="setQuietHoursStart" type="time" /></label>
+                <label>Quiet hours end<input id="setQuietHoursEnd" type="time" /></label>
+                <label class="settings-check"><input id="setAmbientChat" type="checkbox" checked /> Allow ambient colleague chat</label>
+                <label class="settings-check"><input id="setAutoForumThreads" type="checkbox" checked /> Create threads from significant work</label>
+                <label class="settings-check"><input id="setTeamExpansion" type="checkbox" checked /> Allow working-group suggestions</label>
+                <label class="settings-check"><input id="setSupervisorReviews" type="checkbox" checked /> Allow supervisor reviews when assigned</label>
+                <label class="settings-check"><input id="setFunHubCasualPrompts" type="checkbox" /> Allow occasional casual Fun Hub prompts</label>
+                <label class="settings-check"><input id="setFunHubSensitiveEvents" type="checkbox" /> Allow sensitive event jokes in Fun Hub</label>
+              </div>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Data and privacy</span><small>Backups, retention, and cleanup</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Keep activity history<select id="setRetentionDays"><option value="0">Keep forever</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label>
+                <label class="settings-check"><input id="setSaveChatHistory" type="checkbox" checked /> Save agent chat history</label>
+                <label class="settings-check"><input id="setSaveAmbientMessages" type="checkbox" checked /> Save colleague messages</label>
+                <label class="settings-check"><input id="setIncludeProfileExport" type="checkbox" /> Include profile data in exports</label>
+              </div>
+              <div class="settings-actions settings-data-actions">
+                <button class="outline" type="button" id="exportWorkspaceBtn">Export workspace</button>
+                <button class="outline" type="button" id="importWorkspaceBtn">Import workspace</button>
+                <button class="new-agent" type="button" id="createBackupBtn">Backup now</button>
+                <button class="outline danger-action" type="button" id="clearActivityBtn">Clear activity</button>
+                <input id="workspaceImportFile" type="file" accept="application/json,.json" hidden />
+              </div>
+              <div class="backup-manager"><div class="backup-manager-head"><div><span class="eyebrow">LOCAL BACKUP VAULT</span><strong>Automatic restore points</strong><small>RuXt keeps recent workspace snapshots and SQLite copies on this computer.</small></div><button class="outline" type="button" id="refreshBackupsBtn">Refresh</button></div><div id="backupStatus" class="settings-help">No backup selected.</div><div id="backupList" class="backup-list"><div class="settings-help">Loading backups…</div></div></div>
+            </details>
+
+            <details class="profile-section">
+              <summary><span>Accessibility</span><small>Comfort and keyboard support</small></summary>
+              <div class="settings-grid settings-grid-3">
+                <label>Text size<select id="setTextScale"><option value="100">Default</option><option value="110">Large</option><option value="125">Extra large</option></select></label>
+                <label class="settings-check"><input id="setKeyboardShortcuts" type="checkbox" checked /> Enable keyboard shortcuts</label>
+                <label class="settings-check"><input id="setLargeTargets" type="checkbox" /> Larger buttons and click targets</label>
+              </div>
+            </details>
+            <div class="settings-actions">
+              <span id="workspaceSavedNote">Workspace preferences are local.</span>
+              <button class="new-agent" type="submit">Save workspace</button>
+            </div>
+          </form>
+          <div class="settings-card settings-danger" id="uninstallCard">
+            <div class="uninstall-row">
+              <div class="uninstall-copy">
+                <h2>Uninstall RuXt</h2>
+                <p class="settings-help">Removes RuXt and everything in it from this computer. You can download a backup first. Your AI tools, Chrome and Edge stay.</p>
+              </div>
+              <button class="danger-button outline" type="button" id="uninstallOpenBtn">Uninstall…</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="settingsActivityPanel" class="settings-panel hidden" hidden>
+          <div class="settings-card">
+            <div class="settings-section">
+              <span class="eyebrow">WORKSPACE HISTORY</span>
+              <h2>Activities</h2>
+              <p class="settings-help">A saved timeline of agent tasks, messages, threads, and workspace events.</p>
+            </div>
+            <div class="activity-toolbar">
+              <label class="activity-search"><span class="sr-only">Search activities</span><input id="activitySearch" type="search" placeholder="Search activities…" /></label>
+              <label><span class="sr-only">Filter activities</span><select id="activityFilter"><option value="all">All activity</option><option value="task">Tasks</option><option value="agent">Agents</option><option value="decision">Decisions</option><option value="settings">Settings</option><option value="system">System</option></select></label>
+              <label><span class="sr-only">Activity date range</span><select id="activityRange"><option value="all">All time</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></label>
+              <label><span class="sr-only">Group activities</span><select id="activityGroup"><option value="none">No grouping</option><option value="day">Group by day</option><option value="type">Group by type</option></select></label>
+              <label class="settings-check activity-system-toggle"><input id="activityShowSystem" type="checkbox" checked /> System events</label>
+              <button class="outline" type="button" id="activityRefreshBtn">Refresh</button>
+              <button class="outline" type="button" id="activityExportBtn">Export</button>
+            </div>
+            <div id="activitySummary" class="activity-summary"></div>
+            <div id="activityStats" class="activity-stats"></div>
+            <div id="activityChart" class="activity-chart" aria-label="Activity volume over the last seven days"></div>
+            <div id="settingsActivityList" class="activity-list"></div>
+            <button class="outline activity-load-more" type="button" id="activityLoadMoreBtn" hidden>Load more</button>
+          </div>
+        </div>
+
+        <div id="settingsToolsPanel" class="settings-panel hidden" hidden>
+          <div class="settings-card">
+            <div class="settings-section">
+              <span class="eyebrow">AI servers</span>
+              <h2>Every AI server RuXt can use</h2>
+              <p class="settings-help">Command-line agents, desktop apps, local models and cloud keys, in one place. RuXt tries connected servers from the top.</p>
+            </div>
+            <form id="settingsToolsForm" class="settings-tools-form">
+              <div id="aiCatalog" class="ai-catalog"><p class="settings-help">Checking AI tools…</p></div>
+              <div class="legacy-priority" hidden>
+              <div class="settings-provider-card">
+                <div class="settings-provider-head"><div><strong>Server priority</strong><small>Use Server to turn a provider on or off. Use Default to choose one primary provider; only one Default can be active.</small></div><button class="outline" type="button" id="refreshLocalModelsBtn">Refresh local servers</button></div>
+                <div id="toolsPriorityList" class="tools-priority-list"></div>
+              </div>
+              </div>
+              <details id="customServerDetails" class="ai-advanced">
+                <summary>Add a custom server</summary>
+              <div class="settings-provider-card custom-server-builder"><div class="settings-provider-head"><div><strong>Custom AI Servers</strong><small>Add an OpenAI-compatible, Ollama, or private endpoint. Agents get text answers from it: chat models can’t run commands or edit files.</small></div></div><div class="settings-grid settings-grid-3"><label>Server name<input id="customServerName" maxlength="60" placeholder="My private server" /></label><label>Type<select id="customServerType"><option value="openai">OpenAI-compatible</option><option value="ollama">Ollama</option></select></label><label>Endpoint<input id="customServerEndpoint" placeholder="https://ai.example.com/v1" /></label><label>Chat model<input id="customServerModel" placeholder="Provider default" /></label><label class="settings-check"><input id="customServerLocal" type="checkbox" /> Local / private</label><button class="outline" type="button" id="addCustomServerBtn">＋ Add server</button></div><div id="customServerList" class="custom-server-list"></div></div>
+              </details>
+              <details class="ai-advanced">
+                <summary>Advanced · default, models, endpoints and fallback</summary>
+              <div class="settings-grid">
+                <label>Default AI server
+                  <select id="setDefaultProvider"><option value="auto">Auto (first available)</option><option value="codex">Codex</option><option value="cursor">Cursor</option><option value="claude">Claude Code</option><option value="gemini">Gemini CLI</option><option value="aider">Aider</option></select>
+                </label>
+                <label>When a provider is unavailable
+                  <select id="setMissingToolBehavior">
+                    <option value="fallback">Use the next provider</option>
+                    <option value="notify">Notify me and wait</option>
+                  </select>
+                </label>
+                <label>Ollama endpoint<input id="setOllamaEndpoint" value="http://127.0.0.1:11434" placeholder="http://127.0.0.1:11434" /></label>
+                <label>LM Studio endpoint<input id="setLmStudioEndpoint" value="http://127.0.0.1:1235/v1" placeholder="http://127.0.0.1:1235/v1" /></label>
+                <label>Chat model <small class="field-note">for Ollama, LM Studio and custom servers</small><select id="setChatModel"><option value="">Use provider default</option></select></label>
+                <label>Coding model <small class="field-note">for Ollama, LM Studio and custom servers</small><select id="setCodingModel"><option value="">Use provider default</option></select></label>
+                <label class="settings-check"><input id="setAutoRefreshTools" type="checkbox" checked /> Auto-refresh tool status</label>
+                <label class="settings-check"><input id="setAllowToolLaunch" type="checkbox" checked /> Allow opening connected apps when needed</label>
+                <label class="settings-check"><input id="setLocalOnly" type="checkbox" /> Local-only mode (never use cloud providers)</label>
+                <label class="settings-check"><input id="setAllowCloudFallback" type="checkbox" /> Allow cloud fallback when local providers fail</label>
+              </div>
+              <label class="settings-block">Notes for provider routing<textarea id="setToolsNotes" rows="3" placeholder="e.g. Use local models for profile data; use Codex for file changes"></textarea></label>
+              <div class="settings-provider-card local-server-guide"><div class="settings-provider-head"><div><strong>Set up a local AI Server</strong><small>Run models privately on this computer. RuXt never needs a paid API key for these runtimes.</small></div><button class="outline" type="button" id="refreshLocalSetupBtn">Check local servers</button></div><div class="local-guide-tabs"><button type="button" class="local-guide-tab active" data-local-guide="ollama">Ollama</button><button type="button" class="local-guide-tab" data-local-guide="lmstudio">LM Studio</button><button type="button" class="local-guide-tab" data-local-guide="llamacpp">llama.cpp</button></div><div id="localGuideContent" class="local-guide-content"></div><p><a href="https://docs.ruxt.org/ai-servers.html#local" target="_blank" rel="noopener">Full guide at docs.ruxt.org ↗</a></p><div id="localSetupStatus" class="settings-tools-status">Choose a runtime to see setup steps.</div></div>
+              </details>
+              <div class="settings-actions">
+                <button class="outline" type="button" id="refreshToolsBtn">Refresh status</button>
+                <button class="outline" type="button" id="connectToolsSettingsBtn">Connect local CLI servers</button>
+                <span id="toolsSavedNote">AI Server preferences are saved with the workspace.</span>
+                <button class="new-agent" type="submit">Save AI Servers</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        
+
+        <form id="settingsModelsPanel" class="settings-panel settings-card settings-models-merged hidden" hidden><div class="settings-section"><span class="eyebrow">LOCAL MODELS</span><h2>Models available on this computer</h2><p class="settings-help">Choose a local runtime and a lightweight default. Use AI Servers for role routing.</p></div><div id="modelsSettingsStatus" class="settings-tools-status">Checking local runtimes…</div><div class="settings-grid"><label>Preferred runtime<select id="setModelsRuntime"><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="custom">Custom local runtime</option></select></label><label>Recommended default model<select id="setModelsRecommended"><option value="qwen3:1.7b">Qwen3 1.7B · balanced local</option><option value="gemma3:1b">Gemma 3 1B · lightweight</option><option value="llama3.2:3b">Llama 3.2 3B · stronger reasoning</option><option value="qwen3:4b">Qwen3 4B · advanced local</option><option value="gemma3:4b">Gemma 3 4B · vision</option></select></label><label class="settings-check"><input id="setModelsAutoDownload" type="checkbox" /> Allow model downloads</label><label class="settings-check"><input id="setModelsLocalOnly" type="checkbox" /> Never use cloud models</label></div><div class="settings-actions"><button class="outline" type="button" id="refreshModelsSettingsBtn">Refresh runtimes</button><span id="modelsSavedNote">Model preferences are saved locally.</span><button class="new-agent" type="submit">Save models</button></div></form>
+
+        <div id="settingsAboutPanel" class="settings-panel hidden" hidden>
+          <section class="settings-card about-card about-static" aria-label="About RuXt">
+            <div class="about-hero"><img src="./ruxt-mark.png" alt="" class="about-logo" /><div><span class="eyebrow">ABOUT RUXT</span><h2>RuXt</h2><p class="settings-help">A local-first AI agent workspace. Your agents, memory, and data stay on this computer.</p></div></div>
+            <dl class="about-facts"><div><dt>Version</dt><dd id="aboutVersion">…</dd></div><div><dt>Runs on</dt><dd>This computer · localhost</dd></div><div><dt>Data</dt><dd>Local SQLite workspace</dd></div></dl>
+            <div class="about-notice"><strong>© 2026 RuXt contributors. Open source under the MIT License.</strong><p>RuXt is open source under the MIT License. You may use, copy, change, share and sell the code. Keep the copyright and license notice in every copy. The license does not cover the RuXt name and logo. Third-party parts keep their own licenses.</p></div>
+            <div class="about-notice" id="aboutAi"><strong>Your agents use live generative AI</strong><p>The AI you choose writes their answers, and it can make mistakes. If an answer is harmful, illegal or offensive, please tell us.</p><p><a class="outline" id="reportAiBtn" href="https://ruxt.org/support/" target="_blank" rel="noopener">Report AI content</a> <a class="outline" href="https://ruxt.org/privacy-policy/" target="_blank" rel="noopener">Privacy policy</a></p></div>
+            <div class="settings-actions"><span>About information is fixed and cannot be edited.</span><button class="outline" type="button" data-settings-jump="updates">Check for updates</button></div>
+          </section>
+        </div>
+
+        <div id="settingsThemesPanel" class="settings-panel hidden" hidden>
+          <div class="customize-subtabs" role="tablist" aria-label="Customize sections">
+            <button type="button" class="customize-subtab active" data-customize-tab="themes" role="tab" aria-selected="true">Themes</button>
+            <button type="button" class="customize-subtab" data-customize-tab="sounds" role="tab" aria-selected="false">Sounds</button>
+            <button type="button" class="customize-subtab" data-customize-tab="branding" role="tab" aria-selected="false">Branding</button>
+            <button type="button" class="customize-subtab" data-customize-tab="accessibility" role="tab" aria-selected="false">Accessibility</button>
+            <button type="button" class="customize-subtab" data-customize-tab="layout" role="tab" aria-selected="false">Layout</button>
+          </div>
+          <div class="theme-studio">
+            <div id="customizeThemesSection" data-customize-panel="themes">
+            <div class="theme-stage" id="themeStage">
+              <div class="theme-stage-glow" aria-hidden="true"></div>
+              <div class="theme-stage-top">
+                <div>
+                  <p class="eyebrow">CUSTOMIZE</p>
+                  <h2 id="themeStageTitle">Living room for RuXt</h2>
+                  <p class="theme-stage-sub" id="themeStageSub">Connected AI tools reshape color, motion, and the dashboard’s atmosphere from your idea.</p>
+                </div>
+                <div class="theme-stage-logo">
+                  <img id="themeLogoPreview" class="theme-logo-img" src="./ruxt-mark.png" alt="Workspace logo" />
+                  <div class="theme-logo-actions">
+                    <button class="outline" type="button" id="changeLogoBtn">Change logo</button>
+                    <button class="outline" type="button" id="resetLogoBtn">Reset</button>
+                    <input id="themeLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                  </div>
+                </div>
+              </div>
+              <div class="theme-stage-mosaic" id="themePreview" aria-hidden="true">
+                <span class="theme-swatch" id="swatchBg" title="Background"></span>
+                <span class="theme-swatch" id="swatchSurface" title="Surface"></span>
+                <span class="theme-swatch" id="swatchAccent" title="Accent"></span>
+                <span class="theme-swatch" id="swatchSidebar" title="Sidebar"></span>
+              </div>
+              <div class="theme-stage-meta">
+                <span id="themePreviewLabel">Current theme</span>
+                <span id="themeMotionLabel">Motion · calm</span>
+              </div>
+            </div>
+
+            <div class="theme-constellation" id="themeLibrary" aria-label="Saved themes"></div>
+
+            <form id="settingsThemeForm" class="theme-compose">
+              <div class="theme-compose-heading"><div><p class="eyebrow">AI THEME CREATOR</p><label class="theme-compose-label" for="setThemeIdea">Create a new workspace theme</label><p class="theme-compose-help">Describe the atmosphere, colors, motion, and personality. Your connected AI Server will turn it into a complete RuXt theme.</p></div><span class="theme-compose-spark" aria-hidden="true">✦</span></div>
+              <textarea id="setThemeIdea" rows="4" placeholder="Example: paper-soft cream room, deep forest links that gently pulse, navy sidebar with drifting light, soft card lift, no neon"></textarea>
+              <div class="settings-actions">
+                <button class="outline" type="button" id="resetThemeBtn">Reset to RuXt</button>
+                <span id="themeSavedNote">Bridge uses the connected AI tool to invent the full look.</span>
+                <button class="new-agent" type="submit" id="createThemeBtn">Compose with AI</button>
+              </div>
+            </form>
+
+            </div>
+
+            <form id="settingsSoundForm" class="settings-card sound-settings-card sx-panel" data-customize-panel="sounds" hidden>
+              <div class="sx-head"><span class="sx-icon" aria-hidden="true">🔔</span><div><span class="eyebrow">SOUND DESIGN</span><h2>Make completion feel alive</h2><p class="settings-help">Choose a gentle built-in cue or upload your own sound. Audio stays in this workspace.</p></div></div>
+              <section class="sx-group"><h3>Sound</h3>
+                <div class="sx-split">
+                  <label class="sx-field"><span class="sx-row-text"><strong>Completion sound</strong></span><select id="setSoundProfile"><option value="chime">Warm chime</option><option value="sparkle">Sparkle rise</option><option value="bell">Soft bell</option><option value="pulse">Double pulse</option><option value="custom" disabled>Uploaded sound</option></select></label>
+                  <label class="sx-field"><span class="sx-row-text"><strong>Volume <output id="setSoundVolumeValue">12%</output></strong></span><input id="setSoundVolume" class="sound-volume" type="range" min="0" max="100" step="1" value="12" /></label>
+                </div>
+                <div class="sx-field sound-upload-field">
+                  <input id="customSoundInput" class="sound-file-input" type="file" accept="audio/*" />
+                  <label for="customSoundInput" id="soundDropZone" class="sound-drop">
+                    <span class="sound-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+                    <span class="sound-drop-text"><strong id="soundUploadTitle">Upload your own sound</strong><small id="soundUploadHint">Drop an audio file here, or choose one. MP3, WAV or M4A, up to 2 MB.</small></span>
+                    <span class="sound-drop-btn" id="soundUploadBtnLabel">Choose file</span>
+                  </label>
+                </div>
+                <div class="sx-field sound-tools"><span id="soundSavedNote" class="sound-note">No custom sound uploaded.</span><span class="sound-tool-buttons"><button class="outline" type="button" id="previewSoundBtn">▶ Preview</button><button class="outline" type="button" id="clearCustomSoundBtn">Remove upload</button></span></div>
+              </section>
+              <section class="sx-group"><h3>Play a sound when</h3>
+                <label class="sx-row"><span class="sx-row-text"><strong>A task is completed</strong></span><input id="setSoundOnTaskComplete" type="checkbox" checked /></label>
+                <label class="sx-row"><span class="sx-row-text"><strong>A task needs attention</strong></span><input id="setSoundOnTaskError" type="checkbox" checked /></label>
+                <label class="sx-row"><span class="sx-row-text"><strong>A decision is waiting</strong></span><input id="setSoundOnDecision" type="checkbox" checked /></label>
+                <label class="sx-row"><span class="sx-row-text"><strong>Approval is needed</strong></span><input id="setSoundOnApproval" type="checkbox" checked /></label>
+                <label class="sx-row"><span class="sx-row-text"><strong>A new message arrives</strong></span><input id="setSoundOnMessage" type="checkbox" /></label>
+                <label class="sx-row"><span class="sx-row-text"><strong>A new work thread starts</strong></span><input id="setSoundOnThread" type="checkbox" /></label>
+              </section>
+              <section class="sx-group"><h3>Quiet time</h3>
+                <label class="sx-row"><span class="sx-row-text"><strong>Focus mode</strong><small>Silence all RuXt sounds until you turn it off.</small></span><input id="setFocusModeCustomize" type="checkbox" /></label>
+                <div class="sx-split">
+                  <label class="sx-field"><span class="sx-row-text"><strong>Quiet hours start</strong></span><input id="setQuietHoursStartCustomize" type="time" /></label>
+                  <label class="sx-field"><span class="sx-row-text"><strong>Quiet hours end</strong></span><input id="setQuietHoursEndCustomize" type="time" /></label>
+                </div>
+              </section>
+              <div class="settings-actions sx-footer"><span>Sounds play only on this computer.</span><button class="new-agent" type="submit">Save sound settings</button></div>
+            </form>
+            <form id="settingsBrandingForm" class="settings-card customization-extra-card" data-customize-panel="branding" hidden>
+              <div class="settings-section"><span class="eyebrow">BRANDING</span><h2>Give your workspace a recognizable identity</h2><p class="settings-help">These details appear in the dashboard and exported workspace files.</p></div>
+              <div class="branding-preview-row"><img id="brandingLogoPreview" src="./ruxt-mark.png" alt="Logo preview" /><img id="brandingFaviconPreview" src="./ruxt-mark.png" alt="Favicon preview" /><div><strong id="brandingPreviewName">RuXt</strong><small id="brandingPreviewTagline">Your local AI workspace</small></div></div>
+              <div class="settings-grid settings-grid-3"><label>Workspace name<input id="setCustomizeWorkspaceName" maxlength="100" /></label><label>Organization<input id="setCustomizeOrganizationName" maxlength="100" /></label><label>Tagline<input id="setCustomizeTagline" maxlength="140" placeholder="Your local AI workspace" /></label><label>Accent color<input id="setCustomizeBrandAccent" type="color" value="#1967ff" /></label><label>Logo file<input id="brandingLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" /></label><label>Favicon file<input id="brandingFaviconInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml, image/x-icon" /></label></div>
+              <label class="settings-block">Describe a logo and favicon<textarea id="setBrandingIdea" rows="3" placeholder="Example: calm ocean blue identity with a friendly geometric R mark"></textarea></label>
+              <div class="settings-actions"><button class="outline" type="button" id="generateBrandingBtn">Generate with AI</button><button class="outline" type="button" id="resetBrandingBtn">Reset branding</button><span id="brandingSavedNote">Branding is saved locally.</span><button class="new-agent" type="submit">Save branding</button></div>
+            </form>
+            <form id="settingsAccessibilityForm" class="settings-card customization-extra-card" data-customize-panel="accessibility" hidden>
+              <div class="settings-section"><span class="eyebrow">ACCESSIBILITY</span><h2>Make RuXt easier to see and use</h2></div>
+              <div class="settings-grid settings-grid-3"><label>Text scale <output id="setAccessibilityScaleValue">100%</output><input id="setAccessibilityScale" type="range" min="90" max="125" step="5" value="100" /></label><label class="settings-check"><input id="setAccessibilityReducedMotion" type="checkbox" /> Reduce motion</label><label class="settings-check"><input id="setAccessibilityHighContrast" type="checkbox" /> High contrast</label><label class="settings-check"><input id="setAccessibilityLargeTargets" type="checkbox" /> Large touch targets</label><label class="settings-check"><input id="setAccessibilityKeyboard" type="checkbox" checked /> Keyboard shortcuts</label></div>
+              <div class="settings-actions"><span id="accessibilitySavedNote">Accessibility settings are saved locally.</span><button class="new-agent" type="submit">Save accessibility</button></div>
+            </form>
+            <form id="settingsLayoutForm" class="settings-card customization-extra-card" data-customize-panel="layout" hidden>
+              <div class="settings-section"><span class="eyebrow">LAYOUT</span><h2>Choose how your workspace is arranged</h2></div>
+              <div class="settings-grid settings-grid-3"><label>Density<select id="setLayoutDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option><option value="spacious">Spacious</option></select></label><label>Open on startup<select id="setLayoutDefaultPage"><option value="home">Home</option><option value="agents">Agents</option><option value="dual">Planning</option><option value="games">Games</option><option value="forum">Threads</option><option value="settings">Settings</option></select></label><label class="settings-check"><input id="setLayoutShowAgents" type="checkbox" checked /> Show agents</label><label class="settings-check"><input id="setLayoutShowRoom" type="checkbox" checked /> Show team room</label><label class="settings-check"><input id="setLayoutShowMessages" type="checkbox" checked /> Show messages</label><label class="settings-check"><input id="setLayoutShowThreads" type="checkbox" checked /> Show threads</label><label class="settings-check"><input id="setLayoutShowActivity" type="checkbox" checked /> Show activity</label></div>
+              <div class="settings-actions"><span id="layoutSavedNote">Layout settings are saved locally.</span><button class="new-agent" type="submit">Save layout</button></div>
+            </form>
+          </div>
+        </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="agentOverlay" class="agent-overlay" hidden>
+    <div class="agent-overlay-tools" role="toolbar" aria-label="Agent controls">
+      <button class="agent-tool-btn" id="agentInboxBtn" type="button" title="Inbox" aria-label="Inbox" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h16v11H4v-11Z" stroke="currentColor" stroke-width="1.7"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b id="agentInboxCount" hidden>0</b>
+      </button>
+      <button class="agent-tool-btn" id="agentSettingsBtn" type="button" title="Settings" aria-label="Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13a7.8 7.8 0 0 0 .05-2l2-1.15-2-3.46-2.2.7a7.9 7.9 0 0 0-1.73-1L15.2 3.5h-6.4l-.32 2.44a7.9 7.9 0 0 0-1.73 1l-2.2-.7-2 3.46L4.55 11a7.8 7.8 0 0 0 0 2l-2 1.15 2 3.46 2.2-.7a7.9 7.9 0 0 0 1.73 1l.32 2.44h6.4l.32-2.44a7.9 7.9 0 0 0 1.73-1l2.2.7 2-3.46-2-1.15Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="agent-tool-btn agent-close-btn" id="backBtn" type="button" title="Close · save Messages & Threads" aria-label="Close agent">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 3l8 8M11 3 3 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <aside id="agentInboxPanel" class="agent-inbox-panel wa-inbox" hidden>
+      <header class="agent-inbox-head">
+        <button type="button" class="agent-inbox-back" id="agentInboxBackBtn" hidden aria-label="Back to chats">‹</button>
+        <div class="agent-inbox-title-wrap">
+          <div id="agentInboxPeerAvatar" class="agent-inbox-peer-avatar" aria-hidden="true"></div>
+          <div>
+            <p class="eyebrow" id="agentInboxEyebrow">Chats</p>
+            <strong id="agentInboxTitle">Messages</strong>
+          </div>
+        </div>
+        <button type="button" class="agent-inbox-close" id="agentInboxCloseBtn" aria-label="Close inbox">×</button>
+      </header>
+      <div id="agentInboxChatList" class="wa-chat-list"></div>
+      <div id="agentInboxMessages" class="agent-inbox-messages wa-thread imessage-thread" hidden>
+        <div class="inbox-empty">No messages yet.</div>
+      </div>
+    </aside>
+    <aside id="agentSettingsPanel" class="agent-settings-panel" hidden>
+      <div class="agent-settings-head"><div><p class="eyebrow">AGENT SETTINGS</p><strong id="agentSettingsTitle">Agent</strong></div><button type="button" class="agent-inbox-close" id="agentSettingsCloseBtn" aria-label="Close settings">×</button></div>
+      <form id="agentSettingsForm" class="agent-settings-form as-layout">
+        <aside class="as-side">
+          <div class="as-card as-profile">
+            <div class="agent-settings-photo">
+              <div id="agentSettingsPhotoPreview" class="agent-settings-photo-preview"></div>
+              <span id="agentSettingsPhotoBadge" class="as-photo-badge" hidden>New photo · not saved yet</span>
+              <div class="as-photo-actions"><label class="outline as-photo-btn">Change photo<input id="agentSettingsPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden /></label><button type="button" class="as-link" id="agentSettingsPhotoReset" hidden>Undo</button></div>
+              <small class="as-hint">PNG, JPG or WEBP · up to 3 MB · square works best</small>
+            </div>
+            <div class="as-profile-name"><strong id="agentSettingsPreviewName">Agent</strong><span id="agentSettingsPreviewRole">Role</span></div>
+          </div>
+          <div id="agentSettingsInsights" class="agent-settings-insights-panel as-card">Loading usage, errors, and versions…</div>
+          <nav class="as-nav" aria-label="Settings sections"><a href="#asIdentity">Identity</a><a href="#asBrain">Brain</a><a href="#asPrivacy">Privacy &amp; permissions</a><a href="#asDanger">Data &amp; lifecycle</a></nav>
+        </aside>
+        <div class="as-main">
+          <section class="as-card as-section" id="asIdentity">
+            <header><span class="as-ico">☺</span><div><h3>Identity</h3><p>How this agent appears across RuXt.</p></div></header>
+            <div class="as-grid">
+              <label>Name<input id="agentSettingName" maxlength="80" required /></label>
+              <label>Role / persona<input id="agentSettingRole" maxlength="120" /></label>
+              <label class="as-span">Description<textarea id="agentSettingDescription" rows="3" placeholder="What does this agent do best?"></textarea></label>
+            </div>
+          </section>
+          <section class="as-card as-section" id="asBrain">
+            <header><span class="as-ico">✦</span><div><h3>Brain</h3><p>Which AI does the thinking for this agent.</p></div></header>
+            <div class="as-grid">
+              <label>AI Server<select id="agentSettingServer"><option value="auto">Auto · use my default</option><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="cursor">Cursor</option><option value="gemini">Gemini CLI</option><option value="aider">Aider</option><option value="ollama">Ollama · chat only</option><option value="lmstudio">LM Studio · chat only</option><option value="windsurf">Windsurf · chat only</option></select></label>
+              <label>Model<select id="agentSettingModel"><option value="">Default model</option></select></label>
+              <p id="agentSettingServerHint" class="as-field-hint as-span"></p>
+            </div>
+          </section>
+          <section class="as-card as-section" id="asPrivacy">
+            <header><span class="as-ico">⛨</span><div><h3>Privacy &amp; permissions</h3><p>What this agent may see and do on your behalf.</p></div></header>
+            <label class="as-privacy">Privacy mode<select id="agentSettingPrivacy"><option value="standard">Standard</option><option value="local-only">Local only</option><option value="redact">Redact sensitive profile data</option><option value="ask">Ask before sending data</option></select></label>
+            <p id="agentSettingPrivacyHint" class="as-field-hint"></p>
+            <div class="agent-settings-permissions as-perms">
+              <label class="as-perm"><input id="agentSettingProfile" type="checkbox" /><span class="as-switch"></span><span><b>Use profile data</b><small>Off: your saved profile is never shared</small></span></label>
+              <label class="as-perm"><input id="agentSettingAutofill" type="checkbox" /><span class="as-switch"></span><span><b>Autofill forms</b><small>Off: the agent won't fill web forms</small></span></label>
+              <label class="as-perm is-risky"><input id="agentSettingSubmit" type="checkbox" /><span class="as-switch"></span><span><b>Submit externally</b><small>Off: it prepares, you press submit</small></span></label>
+              <label class="as-perm is-risky"><input id="agentSettingCommands" type="checkbox" /><span class="as-switch"></span><span><b>Run local commands</b><small>Off: read-only, no programs or file changes</small></span></label>
+            </div>
+          </section>
+          <section class="as-card as-section as-danger" id="asDanger">
+            <header><span class="as-ico">!</span><div><h3>Data &amp; lifecycle</h3><p>These take effect right away.</p></div></header>
+            <div class="agent-settings-actions as-danger-row"><button class="outline" type="button" id="agentSettingMessagesBtn">Delete messages</button><button class="outline" type="button" id="agentSettingSuspendBtn">Suspend agent</button><button class="outline danger-action" type="button" id="agentSettingRemoveBtn">Remove permanently</button></div>
+          </section>
+        </div>
+        <footer class="as-footer"><span id="agentSettingsDirty" class="as-dirty">No changes</span><button class="outline" type="button" id="agentSettingsCancelBtn">Cancel</button><button class="new-agent as-save" type="submit" id="agentSettingsSaveBtn">Save changes</button></footer>
+      </form>
+    </aside>
+    <span id="detailName" hidden>Agent</span>
+    <span id="detailType" hidden></span>
+    <span id="detailAvatar" hidden></span>
+    <span id="backBtnHint" hidden></span>
+    <div class="agent-overlay-body">
+      <div id="agentCustomWorkspace" class="agent-custom-workspace" hidden>
+        <iframe id="agentCustomFrame" title="Agent interface"></iframe>
+      </div>
+      <div id="agentDefaultWorkspace" class="agent-default-workspace">
+        <p class="sub" id="detailDescription">Your focused agent workspace.</p>
+        <div class="agent-layout agent-layout-chat">
+          <div class="panel chat-panel">
+            <div class="panel-title"><span>Ask this agent</span><small id="detailScope">Unclear asks get one question or a short plan first. Use Fix this to correct the last result.</small></div>
+            <ol class="task-steps" id="taskSteps" hidden></ol>
+            <div class="chat-log" id="agentChat"></div>
+            <div class="agent-composer">
+              <textarea id="agentPrompt" placeholder="Ask this agent to do something..."></textarea>
+              <button id="agentSend" type="button">↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="uninstallModal" class="uninstall-modal" aria-labelledby="uninstallTitle">
+    <form method="dialog" class="modal-card" id="uninstallForm">
+      <div class="modal-header">
+        <h2 id="uninstallTitle">Uninstall RuXt?</h2>
+        <button class="close-button" type="button" data-close-modal aria-label="Close">×</button>
+      </div>
+      <div id="uninstallAsk">
+        <div class="uninstall-grid">
+          <div class="uninstall-col is-removed">
+            <b>Removed</b>
+            <ul>
+              <li>Agents, chats, threads and settings</li>
+              <li>Your memory key and saved AI keys</li>
+              <li>The login helper and RuXt's logs</li>
+            </ul>
+          </div>
+          <div class="uninstall-col is-kept">
+            <b>Kept</b>
+            <ul>
+              <li>Your AI tools (ChatGPT, Claude, Cursor…)</li>
+              <li>Chrome and Edge</li>
+            </ul>
+          </div>
+        </div>
+        <label class="uninstall-backup"><input id="uninstallBackup" type="checkbox" checked /><span><strong>Download a backup first</strong><small>Your agents, chats, files and memory key, saved as a zip.</small></span></label>
+        <label class="uninstall-confirm"><span>Type <strong>UNINSTALL</strong> to confirm</span><input id="uninstallConfirm" autocomplete="off" spellcheck="false" placeholder="UNINSTALL" /></label>
+        <p class="uninstall-note" id="uninstallNote" role="status"></p>
+        <div class="uninstall-actions">
+          <button class="outline" type="button" data-close-modal>Cancel</button>
+          <button class="danger-button" type="button" id="uninstallGoBtn" disabled>Uninstall RuXt</button>
+        </div>
+      </div>
+      <div id="uninstallDone" hidden>
+        <p class="uninstall-done-lead">RuXt is being removed. In a few seconds this page stops working.</p>
+        <p id="uninstallBackupDone" hidden></p>
+        <ol class="uninstall-steps">
+          <li>If you installed the RuXt app, remove it: in the RuXt app window click <b>⋮</b> (top right) › <b>Uninstall RuXt</b>. In a browser tab, just close the tab.</li>
+          <li>To use RuXt again later, download it from <a href="https://ruxt.org" target="_blank" rel="noopener">ruxt.org</a>. Setup starts fresh.</li>
+        </ol>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="importModal">
+    <form method="dialog" class="modal-card modal-card-wide" id="importForm">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">WELCOME A NEW TEAMMATE</span>
+          <h2 id="importTitle">Introduce a new agent</h2>
+        </div>
+        <button class="close-button" type="button" data-close-modal aria-label="Close">×</button>
+      </div>
+
+      <div id="importStepPackage">
+        <p class="modal-intro" id="importIntro">Choose a RuXt package to meet a new AI teammate. Their specialist skills and core instructions stay protected; you’ll choose how they appear in your workspace next.</p>
+        <div class="upload-actions">
+          <label class="new-agent" id="packageLabel" for="agentPackage">Choose RuXt package</label>
+        </div>
+        <p class="package-hint" id="packageHint">Choose a <strong>.ruxt</strong> agent package from your computer.</p>
+        <div class="colleague-preview" id="colleaguePreview">
+          <div class="colleague-placeholder" id="previewAvatar">✦</div>
+          <div>
+            <span class="colleague-status" id="previewStatus">Ready to meet the team</span>
+            <strong id="previewName">Your new teammate</strong>
+            <span id="previewRole">Select a package to see their name and role.</span>
+          </div>
+        </div>
+        <p id="uploadError" class="upload-error" hidden></p>
+        <div class="crew-duplicate" id="importDuplicateNotice" role="alert" hidden>
+          <span class="crew-duplicate-icon" aria-hidden="true">✓</span>
+          <div><strong id="importDuplicateTitle">This agent is already in your crew</strong><p id="importDuplicateText">Adding the same agent twice is not needed.</p></div>
+          <div class="crew-duplicate-actions"><button type="button" class="outline" id="importDuplicateUpdate" hidden>Update package</button><button type="button" class="outline" id="importDuplicateIdentity">Change their identity</button><button type="button" class="new-agent" id="importDuplicateOpen">Open agent</button></div>
+        </div>
+        <button type="button" class="new-agent" id="continueImport" disabled hidden>Review identity choices</button>
+      </div>
+
+      <div id="importStepChoice" class="identity-workbench" hidden>
+        <select id="identityPortraitProvider" aria-label="Automatically detected portrait provider" hidden><option value="codex">codex</option></select>
+        <div class="agent-package-summary"><div class="colleague-placeholder" id="identityPackageAvatar">✦</div><div><span class="colleague-status">PACKAGE READY</span><strong id="identityPackageName">New teammate</strong><span id="identityPackageRole">Core role</span><small id="identityPackageCapabilities">Core capabilities remain protected.</small></div></div>
+        <p class="modal-intro">You’re customizing this teammate’s presentation—not changing what they are trained to do. Choose how their name, appearance, and avatar should be created.</p>
+        <div class="creation-choice-grid">
+          <button type="button" class="creation-choice" id="identitySuggestedBtn">
+            <span class="creation-choice-kicker">Fastest option</span>
+            <strong>Use the developer’s suggested identity</strong>
+            <span>Uses the package’s name, role, personality, and avatar. Review the details, then add them to your workspace.</span>
+          </button>
+          <button type="button" class="creation-choice" id="identityAiBtn">
+            <span class="creation-choice-kicker">Hands-free · AI-generated</span>
+            <strong>Let AI create a new presentation</strong>
+            <span>AI creates a display name, display role, appearance, and realistic small PNG portrait. The package role, capabilities, and personality stay unchanged.</span>
+          </button>
+          <button type="button" class="creation-choice" id="identityAppearanceBtn">
+            <span class="creation-choice-kicker">You choose the look</span>
+            <strong>Describe a new appearance</strong>
+            <span>You control only the look. AI creates a matching display identity and realistic small PNG portrait while the package role stays unchanged.</span>
+          </button>
+          <button type="button" class="creation-choice" id="identityManualBtn">
+            <span class="creation-choice-kicker">Fully manual</span>
+            <strong>Set the identity manually</strong>
+            <span>Enter the name and job role, then upload a small avatar image. Personality stays with the package.</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="importStepAppearance" hidden>
+        <p class="modal-intro">Describe only how this teammate should look. Your connected AI Server will create everything else while preserving the package’s capabilities.</p>
+        <div class="identity-core-note"><strong id="appearanceCoreRole">Core role</strong><span id="appearanceCoreCapabilities">Capabilities from the .ruxt package</span></div>
+        <div class="guided-form identity-appearance-form">
+          <label>How should this agent look?<textarea id="identityAppearancePrompt" rows="5" maxlength="700" placeholder="For example: A friendly woman in her early 30s, curly dark hair, round glasses, warm expression, modern green jacket."></textarea></label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="outline" data-back-to-identity-choices>← Back</button>
+          <button type="button" class="new-agent" id="startAppearanceIdentity">Create identity with AI</button>
+        </div>
+      </div>
+
+      <div id="importStepAiGenerating" hidden>
+        <div class="identity-generation-head">
+          <div class="identity-generation-orbit" aria-hidden="true"><i></i><i></i><i></i><strong>✦</strong></div>
+          <div><span class="eyebrow">CONNECTED AI SERVER</span><h3 id="identityGenerationTitle">Creating a unique teammate</h3><p id="identityGenerationMessage">Starting identity creation…</p></div>
+        </div>
+        <ol class="identity-generation-stages" id="identityGenerationStages">
+          <li data-identity-stage="name"><i>1</i><span><strong>Name</strong><small>Waiting</small></span></li>
+          <li data-identity-stage="role"><i>2</i><span><strong>Job title</strong><small>Waiting</small></span></li>
+          <li data-identity-stage="appearance"><i>3</i><span><strong>Appearance</strong><small>Waiting</small></span></li>
+          <li data-identity-stage="portrait"><i>4</i><span><strong>Portrait</strong><small>Waiting</small></span></li>
+        </ol>
+        <article class="identity-result-card" id="identityResultCard" hidden>
+          <div class="identity-result-avatar" id="identityResultAvatar">✦</div>
+          <div><span>READY TO JOIN</span><h3 id="identityResultName">New teammate</h3><strong id="identityResultRole">Specialist</strong><p id="identityResultPersonality"></p><small id="identityResultAppearance"></small></div>
+        </article>
+        <p class="upload-error" id="identityGenerationError" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="outline" id="cancelAiIdentity">← Back</button>
+          <button type="button" class="outline" id="retryAiIdentity" hidden>Try again</button>
+          <button type="button" class="new-agent" id="finishAiIdentity" hidden>Add agent to workspace</button>
+        </div>
+      </div>
+
+      <div id="importStepIdentity" hidden>
+        <p class="modal-intro">Choose the teammate’s display details manually. The package’s original role, personality, and capabilities remain attached to the agent.</p>
+        <div class="identity-core-note"><strong id="identityCoreRole">Package role</strong><span id="identityCoreCapabilities">Capabilities from the .ruxt package</span></div>
+        <div class="guided-form">
+          <label>Display name<input id="identityName" maxlength="80" placeholder="e.g. Maya Brooks" required /></label>
+          <label>Display role<input id="identityRole" maxlength="100" placeholder="e.g. WordPress specialist" required /></label>
+          <label>Avatar image<input id="identityAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" required /></label>
+          <div class="manual-avatar-preview" id="manualAvatarPreview"><span>Portrait preview</span><strong>＋</strong></div>
+        </div>
+        <p class="package-hint">The developer-defined personality remains unchanged. No AI generation is used in this option.</p>
+        <div class="modal-actions">
+          <button type="button" class="outline" data-back-to-identity-choices>← Back</button>
+          <button type="button" class="new-agent" id="finishIdentityCreation">Add agent to workspace</button>
+        </div>
+      </div>
+
+      <div id="importStepConfirm" class="identity-confirmation" hidden>
+        <div class="confirm-agent-head"><div class="identity-result-avatar" id="suggestedConfirmAvatar">✦</div><div><span class="eyebrow">READY TO JOIN</span><h3 id="suggestedConfirmName">New teammate</h3><p id="suggestedConfirmRole">Core role</p></div></div>
+        <dl class="confirm-agent-facts"><div><dt>Specialty</dt><dd id="suggestedConfirmCoreRole">Specialist</dd></div><div><dt>Personality</dt><dd id="suggestedConfirmPersonality">Developer-defined</dd></div><div><dt>Capabilities</dt><dd id="suggestedConfirmCapabilities">Package capabilities remain protected.</dd></div></dl>
+        <p class="modal-intro">This uses the package’s suggested identity. Review the details, then add this teammate to your private workspace.</p>
+        <div class="modal-actions"><button type="button" class="outline" id="backFromSuggestedConfirm">← Back</button><button type="button" class="new-agent" id="confirmSuggestedAgentBtn">Add teammate to workspace</button></div>
+      </div>
+
+      <div id="importStepGuided" hidden>
+        <p class="modal-intro">Let’s get to know this teammate. Keep the suggested photo, or describe how they should look.</p>
+        <div class="guided-form">
+          <label>Agent name<input id="guidedName" maxlength="80" placeholder="e.g. Maya Brooks" required /></label>
+          <label>How should this agent look?<textarea id="guidedLook" rows="3" placeholder="e.g. Friendly professional woman, natural photo style, warm expression"></textarea></label>
+          <label>Job role<input id="guidedRole" maxlength="120" placeholder="e.g. Senior WordPress developer" required /></label>
+          <label class="settings-check"><input id="guidedKeepPhoto" type="checkbox" checked /> Keep the package photo for now</label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="outline" id="backToChoiceFromGuided">← Back</button>
+          <button type="button" class="new-agent" id="finishGuidedCreation">Add agent</button>
+        </div>
+      </div>
+
+      <div id="importStepTools" hidden>
+        <p class="modal-intro">Your AI tool will create this agent. Extract the package, open the folder in Cursor, Codex, Claude Code, Gemini CLI, Windsurf, or Aider, then say <strong>Hi</strong>.</p>
+        <div class="tool-create-card">
+          <ol class="tool-steps">
+            <li>Extract the package into a local agent folder.</li>
+            <li>Open that folder in <strong>Cursor</strong>, <strong>Codex</strong>, <strong>Claude Code</strong>, <strong>Gemini CLI</strong>, <strong>Windsurf</strong>, or <strong>Aider</strong>.</li>
+            <li>Paste the prompt below and send it.</li>
+            <li>When the tool finishes, return here and add the agent to the dashboard.</li>
+          </ol>
+          <label>Prompt for your AI tool
+            <textarea id="toolCreatePrompt" rows="7" readonly></textarea>
+          </label>
+          <div class="tool-actions">
+            <button type="button" class="outline" id="copyToolPrompt">Copy prompt</button>
+            <button type="button" class="outline" id="extractForTools">Extract package for AI tools</button>
+          </div>
+          <p class="package-hint" id="toolExtractStatus">The extracted folder will appear under <strong>agents/</strong>.</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="outline" id="backToChoiceFromTools">← Back</button>
+          <button type="button" class="new-agent" id="finishToolCreation">I’ve created it — add to dashboard</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./server-map.js?v=4"></script>
+  <script src="./ai-logos.js?v=1"></script>
+  <script src="./onboarding.js?v=39"></script>
+  <script src="./starters.js?v=10"></script>
+  <script src="./app.js?v=283"></script>
+  <script src="./games.js?v=12-record"></script>
+  <link rel="stylesheet" href="./planning-report.css?v=3">
+  <script src="./planning.js?v=13-board"></script>
+  <script src="./threads-v2.js?v=3"></script>
+  <script src="./agent-memory.js?v=3-nocount"></script>
+</body>
+</html>
