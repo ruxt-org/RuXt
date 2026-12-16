@@ -16,6 +16,6 @@
   "license": "MIT",
   "description": "RuXt: a local-first AI agent dashboard",
   "dependencies": {
-    "better-sqlite3": "^12.11.1"
+    "better-sqlite3": "^13.2.0"
   }
 }
